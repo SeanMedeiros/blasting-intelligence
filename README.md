@@ -109,6 +109,10 @@ Configuration (environment variables): `BI_MODE` (production | demo), `BI_TIMEZO
 | `TESTING_REPORT.md` | Test results |
 | `ROADMAP.md` | Industrialization roadmap and known limitations |
 
+## Citation
+
+If you use Blasting Intelligence in your work, please cite it — see [CITATION.cff](CITATION.cff) (GitHub: *Cite this repository*). Each release is archived on Zenodo with a DOI.
+
 ## Licence
 
 Apache License 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE). The pre-built interface bundles open-source

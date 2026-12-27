@@ -1,0 +1,42 @@
+{
+  "upload_type": "software",
+  "title": "Blasting Intelligence — Integrated Drilling, Blasting, 3D Scanning & Technical Performance Platform",
+  "version": "0.10.2",
+  "publication_date": "2026-12-27",
+  "creators": [
+    {
+      "name": "Medeiros Souza, Sean C.",
+      "affiliation": "Independent Researcher",
+      "orcid": "0009-0001-2853-1140"
+    }
+  ],
+  "description": "<p>Open-source platform for documenting, monitoring and analysing drilling and blasting services in surface and underground mining: production and delivery planning, 3D free-face profiling and point-cloud comparison (LAS/PLY/XYZ/CSV/OBJ), drillhole verification (planned vs measured), blasting workflow records, explosives product QA/QC (viscosity, density, VOD, flowability, NOx), vibration monitoring (PPV, frequency), electronic detonator administrative traceability, safety and QSSE (risk matrix, CAPA), post-blast analysis, monthly KPIs and automated PDF/CSV reports. Interface and reports in English and French.</p><p>Runs as a site server (FastAPI, React, SQLite or PostgreSQL, HTTPS) or as a desktop application for Windows, macOS and Linux.</p><p>The software documents, tracks and analyses. It does not calculate explosive loads, issue loading or firing instructions, or authorise blasting; technical and regulatory limits are configured from the site's authorised documents. The built-in demonstration dataset is fictional.</p>",
+  "access_right": "open",
+  "license": "Apache-2.0",
+  "keywords": [
+    "mining",
+    "drilling and blasting",
+    "blast monitoring",
+    "3D scanning",
+    "point cloud",
+    "free-face profiling",
+    "drillhole verification",
+    "vibration monitoring",
+    "PPV",
+    "explosives QA/QC",
+    "velocity of detonation",
+    "KPI",
+    "mine safety",
+    "FastAPI",
+    "React"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/SeanMedeiros/blasting-intelligence",
+      "relation": "isSupplementTo",
+      "resource_type": "software",
+      "scheme": "url"
+    }
+  ],
+  "language": "eng"
+}

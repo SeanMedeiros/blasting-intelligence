@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+type: software
+title: "Blasting Intelligence — Integrated Drilling, Blasting, 3D Scanning & Technical Performance Platform"
+version: "0.10.2"
+date-released: "2026-12-27"
+license: Apache-2.0
+authors:
+  - given-names: "Sean C."
+    family-names: "Medeiros Souza"
+    affiliation: "Independent Researcher"
+    orcid: "https://orcid.org/0009-0001-2853-1140"
+repository-code: "https://github.com/SeanMedeiros/blasting-intelligence"
+abstract: >-
+  Open-source platform for documenting, monitoring and analysing drilling and
+  blasting services: planning, 3D free-face profiling and point-cloud
+  comparison, drillhole verification, blasting workflow records, explosives
+  product QA/QC, vibration monitoring, detonator traceability, QSSE, post-blast
+  analysis, KPIs and automated reports. Site server or desktop application
+  (Windows, macOS, Linux). It never calculates explosive loads or authorises
+  blasting.
+keywords:
+  - mining
+  - drilling and blasting
+  - 3D scanning
+  - point cloud
+  - vibration monitoring
+  - explosives QA/QC
+  - KPI
