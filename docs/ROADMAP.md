@@ -1,6 +1,6 @@
-# Future Development Roadmap
+# Roadmap
 
-The demonstration covers the full operational scope with simulated data. A real deployment would need the following, in this order.
+What has been delivered, what comes next, and the known limitations of the current version. The release history is in [CHANGELOG.md](../CHANGELOG.md).
 
 ## Phase A — Validation with the team (first weeks)
 - Review every workflow with a blaster in charge, a drill & blast engineer, the QC lead and QSSE; align statuses, checklists and fields with company procedures and forms.
@@ -9,10 +9,10 @@ The demonstration covers the full operational scope with simulated data. A real 
 
 ## Phase B — Production foundations
 - ~~Authentication and role-based permissions~~ — **done in v0.3.0** (local accounts, five roles, sessions, lockout, audit). Remaining: company SSO / OIDC, additional roles if required (blaster, QC lead, client viewer), electronic signature for approvals.
-- ~~PostgreSQL, Alembic migrations, automated backups~~ — **done in v0.4.0** (both databases tested, migration history, daily verified backups, restore, SQLite → PostgreSQL copy). Remaining: HTTPS, hosting on the company network or cloud, off-site copy of backups.
-- Full French localization of server-generated texts and PDF reports.
+- ~~PostgreSQL, Alembic migrations, automated backups~~ — **done in v0.4.0** (both databases tested, migration history, daily verified backups, restore, SQLite → PostgreSQL copy). Remaining: ~~HTTPS~~ (done in v0.9.0), hosting on the company network or cloud, off-site copy of backups.
+- ~~Full French localization of server-generated texts and PDF reports~~ — **done in v0.8.0**.
 - Mobile / tablet field forms with offline synchronization (hole measurements, checklists, observations, photos).
-- Attachments (photos, certificates, signed documents) linked to records.
+- ~~Attachments (photos, certificates, signed documents) linked to records~~ — **done in v0.7.0**.
 
 ## Phase C — Integrations
 - Import from the 3D scanner / drone processing software actually used on site (registered LAS/LAZ/E57), with control-point registration.
@@ -55,7 +55,12 @@ The demonstration covers the full operational scope with simulated data. A real 
 ## Done in v0.10.2
 - Citation metadata: `CITATION.cff` (GitHub "Cite this repository") and `.zenodo.json` (Zenodo archive with DOI for each release).
 
+## Done since v0.10.2 (next release)
+- Documentation rewritten: getting started, concepts, blast lifecycle, one user-guide page per module with screenshots, and references generated from the code (permissions, KPIs, alerts, reference limits, import formats, reports, configuration, HTTP API, glossary); CHANGELOG.
+
 ## Next candidates
+- Interface gaps found while documenting: entering equipment downtime (feeds *Equipment availability*), opening a corrective or preventive action not linked to an observation or a hole, scheduling pre-task and PPE inspections (today only the pre-blast checklist is created by the application).
+- Field tests (VOD, NOx) linked to a blast rather than a product batch: record which product was tested (today the specification lookup and listings use a fixed product code).
 - Code-signing and notarization of the desktop packages (Windows Authenticode, Apple Developer ID); automatic update check.
 - Product codes as master data (today a free code on batches and limits).
 - Single sign-on (Active Directory / Entra ID) instead of local accounts.
@@ -63,6 +68,7 @@ The demonstration covers the full operational scope with simulated data. A real 
 - Image downscaling / preview generation for very large photos; antivirus scan hook for uploads where the site requires it.
 
 ## Known limitations
+- Hole measurements accept depths up to 60 m, while the drillhole design import accepts planned depths up to 150 m.
 - Editing a work order's details after creation is limited to status, dates, references and tonnes through the API; the interface offers status changes.
 - Demo mode: synthetic 3D surveys and simulated waveforms. Imported clouds are not registered (both modes). Vibration waveforms are reconstructed from the stored peaks, not imported.
 - Local accounts only (no SSO); the role matrix is fixed in code; one application server (several workstations through HTTPS), no load balancing.

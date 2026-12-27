@@ -103,11 +103,13 @@ def _people(db):
 
 @router.get("/tolerances")
 def get_tolerances(db: Session = Depends(get_db)):
+    """Drillhole tolerances in force (DEPTH_TOL, DEVIATION_TOL) and their source."""
     return tolerances(db)
 
 
 @router.get("/patterns")
 def list_patterns(db: Session = Depends(get_db)):
+    """Drill patterns with verification progress."""
     people = _people(db)
     benches = {b.id: b for b in db.scalars(select(m.Bench))}
     areas = {a.id: a.code for a in db.scalars(select(m.Area))}
@@ -127,6 +129,7 @@ def list_patterns(db: Session = Depends(get_db)):
 
 @router.get("/patterns/{pid}")
 def pattern_detail(pid: int, db: Session = Depends(get_db)):
+    """A pattern with its holes, latest measurements, statistics and loading references."""
     p = db.get(m.DrillPattern, pid)
     if p is None:
         raise HTTPException(404, _('Pattern not found'))
@@ -156,6 +159,7 @@ def pattern_detail(pid: int, db: Session = Depends(get_db)):
 
 @router.get("/holes/{hid}")
 def hole_detail(hid: int, db: Session = Depends(get_db)):
+    """A hole with its design and measurement history."""
     h = db.get(m.Drillhole, hid)
     if h is None:
         raise HTTPException(404, _('Hole not found'))
@@ -183,6 +187,7 @@ class MeasurementIn(BaseModel):
 
 @router.post("/holes/{hid}/measurements", status_code=201)
 def add_measurement(hid: int, body: MeasurementIn, db: Session = Depends(get_db), user: str = Depends(require("drillhole.measure"))):
+    """Record a hole measurement; returns the classification and its reasons. Refused until tolerances are configured."""
     h = db.get(m.Drillhole, hid)
     if h is None:
         raise HTTPException(404, _('Hole not found'))
@@ -249,6 +254,7 @@ class CapaIn(BaseModel):
 
 @router.post("/patterns/{pid}/capa", status_code=201)
 def create_capa(pid: int, body: CapaIn, db: Session = Depends(get_db), user: str = Depends(require("capa.create"))):
+    """Open a corrective action linked to a pattern."""
     p = db.get(m.DrillPattern, pid)
     if p is None:
         raise HTTPException(404, _('Pattern not found'))
@@ -267,6 +273,7 @@ def create_capa(pid: int, body: CapaIn, db: Session = Depends(get_db), user: str
 
 @router.get("/trend")
 def deviation_trend(bench: str | None = None, db: Session = Depends(get_db)):
+    """Weekly drillhole deviation trend."""
     pats = list_patterns(db)
     pats = [p for p in pats if p["measured"] and (bench is None or p["bench"] == bench)]
     pats.sort(key=lambda p: p["planned_blast_date"] or "")
@@ -276,11 +283,13 @@ def deviation_trend(bench: str | None = None, db: Session = Depends(get_db)):
 
 @router.get("/outstanding")
 def outstanding(db: Session = Depends(get_db)):
+    """Holes still to verify for upcoming blasts."""
     return [p for p in list_patterns(db) if p["outstanding"] and p["blast_status"] not in FIRED and p["drilled_on"]]
 
 
 @router.get("/patterns/{pid}/export.csv")
 def export_csv(pid: int, db: Session = Depends(get_db)):
+    """Hole register of a pattern (CSV)."""
     d = pattern_detail(pid, db)
     buf = io.StringIO()
     w = csv.writer(buf)

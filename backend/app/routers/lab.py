@@ -57,6 +57,7 @@ def _test_row(t: m.LabTest, people, instr, batches, blasts) -> dict:
 @router.get("/tests")
 def list_tests(test_type: str | None = None, product: str | None = None, result: str | None = None,
                start: date | None = None, end: date | None = None, db: Session = Depends(get_db)):
+    """Laboratory tests (filters: test type, product, result)."""
     lk = _lookups(db)
     q = select(m.LabTest).order_by(m.LabTest.tested_at.desc())
     if test_type:
@@ -73,6 +74,7 @@ def list_tests(test_type: str | None = None, product: str | None = None, result:
 
 @router.get("/summary")
 def summary(db: Session = Depends(get_db)):
+    """Laboratory overview: results by type, calibration status, non-conformances, batches on hold."""
     since = datetime.combine(clock.today() - timedelta(days=30), datetime.min.time())
     tests = db.scalars(select(m.LabTest).where(m.LabTest.tested_at >= since)).all()
     by_type = defaultdict(Counter)
@@ -100,6 +102,7 @@ def summary(db: Session = Depends(get_db)):
 
 @router.get("/trend")
 def trend(test_type: str, product: str, db: Session = Depends(get_db)):
+    """History of a test type for a product, with the configured limit."""
     rows = [r for r in list_tests(test_type=test_type, product=product, db=db)]
     rows.reverse()
     lim = limit(db, test_type, product)
@@ -112,6 +115,7 @@ def trend(test_type: str, product: str, db: Session = Depends(get_db)):
 
 @router.get("/batches/{code}")
 def batch_trace(code: str, db: Session = Depends(get_db)):
+    """Traceability of a product batch: tests, results and non-conformances."""
     b = db.scalars(select(m.ProductBatch).where(m.ProductBatch.code == code)).first()
     if b is None:
         raise HTTPException(404, _('Batch not found'))
@@ -143,6 +147,7 @@ class TestIn(BaseModel):
 
 @router.post("/tests", status_code=201)
 def record_test(body: TestIn, db: Session = Depends(get_db), user: str = Depends(require("lab.test"))):
+    """Record a test; evaluated against the configured limit only with a valid calibration. A failure opens a non-conformance."""
     batch = blast = None
     if body.batch_code:
         batch = db.scalars(select(m.ProductBatch).where(m.ProductBatch.code == body.batch_code)).first()
@@ -217,6 +222,7 @@ class DispositionIn(BaseModel):
 
 @router.patch("/nonconformances/{nid}")
 def disposition(nid: int, body: DispositionIn, db: Session = Depends(get_db), user: str = Depends(require("lab.disposition"))):
+    """Record the disposition of a non-conformance and close it."""
     nc = db.get(m.NonConformance, nid)
     if nc is None:
         raise HTTPException(404, _('Non-conformance not found'))

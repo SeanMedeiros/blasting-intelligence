@@ -160,6 +160,7 @@ def _lookups(db: Session):
 @router.get("")
 def list_surveys(area: str | None = None, bench: str | None = None, survey_type: str | None = None,
                  quality: str | None = None, db: Session = Depends(get_db)):
+    """3D surveys."""
     lk = _lookups(db)
     out = [_summary(db, s, *lk) for s in db.scalars(select(m.Survey).order_by(m.Survey.surveyed_at.desc()))]
     if area:
@@ -175,6 +176,7 @@ def list_surveys(area: str | None = None, bench: str | None = None, survey_type:
 
 @router.get("/{sid}")
 def survey_detail(sid: int, db: Session = Depends(get_db)):
+    """A survey with its metadata and quality status."""
     s = _survey(db, sid)
     lk = _lookups(db)
     out = _summary(db, s, *lk)
@@ -199,6 +201,7 @@ def survey_detail(sid: int, db: Session = Depends(get_db)):
 
 @router.get("/{sid}/points")
 def survey_points(sid: int, reference: str | None = None, db: Session = Depends(get_db)):
+    """Point cloud of a survey (binary), optionally with deviation from a reference."""
     s = _survey(db, sid)
     ref = reference if reference is not None else _default_reference(db, s)
     dev, cloud = deviation_for(db, s, ref)
@@ -208,6 +211,7 @@ def survey_points(sid: int, reference: str | None = None, db: Session = Depends(
 
 @router.get("/{sid}/stats")
 def survey_stats(sid: int, reference: str | None = None, db: Session = Depends(get_db)):
+    """Deviation statistics and histogram against a reference."""
     s = _survey(db, sid)
     ref = reference if reference is not None else _default_reference(db, s)
     dev, cloud = deviation_for(db, s, ref)
@@ -232,6 +236,7 @@ class CompareIn(BaseModel):
 
 @router.post("/{sid}/comparisons", status_code=201)
 def save_comparison(sid: int, body: CompareIn, db: Session = Depends(get_db), user: str = Depends(require("survey.write"))):
+    """Store a survey comparison (requires FACE_TOL)."""
     s = _survey(db, sid)
     st = survey_stats(sid, body.reference, db)
     if not st.get("count"):
@@ -251,6 +256,7 @@ def save_comparison(sid: int, body: CompareIn, db: Session = Depends(get_db), us
 
 @router.get("/{sid}/mesh")
 def survey_mesh(sid: int, reference: str | None = None, db: Session = Depends(get_db)):
+    """Surface mesh of a survey."""
     s = _survey(db, sid)
     ref = reference if reference is not None else _default_reference(db, s)
     dev, cloud = deviation_for(db, s, ref)
@@ -260,6 +266,7 @@ def survey_mesh(sid: int, reference: str | None = None, db: Session = Depends(ge
 @router.get("/{sid}/section")
 def survey_section(sid: int, x: float = Query(..., description="Chainage along the face (m)"), reference: str | None = None,
                    db: Session = Depends(get_db)):
+    """Vertical section of a survey and of its reference."""
     s = _survey(db, sid)
     cloud = load_cloud(db, s)
     lo, hi = cloud.xyz[:, 0].min(), cloud.xyz[:, 0].max()
@@ -283,6 +290,7 @@ def survey_section(sid: int, x: float = Query(..., description="Chainage along t
 
 @router.get("/{sid}/holes")
 def survey_holes(sid: int, db: Session = Depends(get_db)):
+    """Planned holes of the pattern linked to a survey."""
     s = _survey(db, sid)
     _b, blast, pattern, _len, height, _r = _geometry_params(db, s)
     if not pattern or s.file_path:
@@ -300,6 +308,7 @@ def survey_holes(sid: int, db: Session = Depends(get_db)):
 
 @router.get("/{sid}/front-row")
 def front_row(sid: int, db: Session = Depends(get_db)):
+    """Distance from the surveyed face to each front-row hole, flagged against FRONT_DIST_MIN / TOE_DIST_MAX."""
     s = _survey(db, sid)
     if s.file_path or s.survey_type == "POST_BLAST":
         raise HTTPException(422, _('Front-row distance is computed on pre-blast face profiles in the local face system'))
@@ -333,6 +342,7 @@ class QualityIn(BaseModel):
 
 @router.patch("/{sid}/quality")
 def set_quality(sid: int, body: QualityIn, db: Session = Depends(get_db), user: str = Depends(require("survey.write"))):
+    """Record the quality review of a survey (REJECTED needs a reason)."""
     s = _survey(db, sid)
     if body.quality_status == "REJECTED" and not (body.quality_notes or "").strip():
         raise HTTPException(422, _('A reason is required to reject a survey'))
@@ -347,6 +357,7 @@ def set_quality(sid: int, body: QualityIn, db: Session = Depends(get_db), user: 
 @router.get("/{sid}/export")
 def export(sid: int, fmt: str = Query("ply", pattern="^(ply|xyz|csv|obj|las)$"), reference: str | None = None,
            db: Session = Depends(get_db)):
+    """Export a survey as PLY, LAS, XYZ, CSV or OBJ."""
     s = _survey(db, sid)
     ref = reference if reference is not None else _default_reference(db, s)
     dev, cloud = deviation_for(db, s, ref) if fmt != "obj" else (None, load_cloud(db, s))
@@ -457,6 +468,7 @@ def _parse_upload(name: str, raw: bytes) -> tuple[np.ndarray, np.ndarray]:
 async def import_survey(file: UploadFile = File(...), area_id: int = Form(...), bench_id: int | None = Form(None),
                         survey_type: str = Form("FACE_PROFILE"), surveyed_on: date = Form(...),
                         db: Session = Depends(get_db), user: str = Depends(require("survey.write"))):
+    """Import a point cloud (XYZ/CSV/TXT, PLY, LAS/LAZ; up to 200 MB; no registration applied)."""
     if db.get(m.Area, area_id) is None:
         raise HTTPException(422, _('Unknown area'))
     if bench_id is not None and db.get(m.Bench, bench_id) is None:

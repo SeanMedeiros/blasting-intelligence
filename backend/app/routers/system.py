@@ -18,6 +18,7 @@ router = APIRouter(prefix="/api/v1/system", tags=["System"])
 
 @router.get("/status")
 def status(_actor: Actor = Depends(require("system.backup"))):
+    """Database, schema version, backups and server access status (administrators)."""
     u = make_url(DATABASE_URL)
     backups = bk.list_backups()
     return {
@@ -32,11 +33,13 @@ def status(_actor: Actor = Depends(require("system.backup"))):
 
 @router.get("/backups")
 def backups(_actor: Actor = Depends(require("system.backup"))):
+    """List of backups (administrators)."""
     return bk.list_backups()
 
 
 @router.post("/backups", status_code=201)
 def backup_now(db: Session = Depends(get_db), actor: Actor = Depends(require("system.backup"))):
+    """Create a backup now (administrators)."""
     try:
         path = bk.create_backup(reason="manual")
     except bk.BackupError as e:

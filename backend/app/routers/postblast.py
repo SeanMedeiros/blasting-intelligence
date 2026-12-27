@@ -122,6 +122,7 @@ def _row(db, b, r, benches):
 
 @router.get("/reviews")
 def reviews(db: Session = Depends(get_db)):
+    """Post-blast reviews with stage, due date and overdue flag."""
     benches = {x.id: x.code for x in db.scalars(select(m.Bench))}
     out = []
     for r in db.scalars(select(m.PostBlastReview)):
@@ -133,6 +134,7 @@ def reviews(db: Session = Depends(get_db)):
 
 @router.get("/reviews/{blast_id}")
 def review_detail(blast_id: int, db: Session = Depends(get_db)):
+    """A post-blast review with the data collected automatically and the unmet requirements."""
     b, r = _review(db, blast_id)
     people = {p.id: p.full_name for p in db.scalars(select(m.Personnel))}
     bench = db.get(m.Bench, b.bench_id)
@@ -156,6 +158,7 @@ class ReviewIn(BaseModel):
 
 @router.patch("/reviews/{blast_id}")
 def update_review(blast_id: int, body: ReviewIn, db: Session = Depends(get_db), user: str = Depends(require("postblast.edit"))):
+    """Save the analysis fields of a review."""
     b, r = _review(db, blast_id)
     if r.stage == "COMPLETED":
         raise HTTPException(409, _('Review completed — locked'))
@@ -174,6 +177,7 @@ def update_review(blast_id: int, body: ReviewIn, db: Session = Depends(get_db), 
 
 @router.post("/reviews/{blast_id}/advance")
 def advance(blast_id: int, db: Session = Depends(get_db), user: str = Depends(require("postblast.edit"))):
+    """Move a review to its next stage; refused with the list of unmet requirements."""
     b, r = _review(db, blast_id)
     if r.stage == "COMPLETED":
         raise HTTPException(409, _('Already completed'))
@@ -197,6 +201,7 @@ class EngReviewIn(BaseModel):
 
 @router.post("/reviews/{blast_id}/engineering-review")
 def engineering_review(blast_id: int, body: EngReviewIn, db: Session = Depends(get_db), user: str = Depends(require("postblast.review"))):
+    """Record the engineering review of an improvement proposal."""
     b, r = _review(db, blast_id)
     if not (r.improvement_proposal or "").strip():
         raise HTTPException(409, _('No improvement proposal to review'))
@@ -209,6 +214,7 @@ def engineering_review(blast_id: int, body: EngReviewIn, db: Session = Depends(g
 
 @router.get("/compare")
 def compare(blasts: str = Query(..., description="Comma-separated blast ids (2–4)"), db: Session = Depends(get_db)):
+    """Collected data of 2 to 4 blasts side by side."""
     ids = [int(x) for x in blasts.split(",") if x.strip().isdigit()]
     if not 2 <= len(ids) <= 4:
         raise HTTPException(422, _('Select 2 to 4 blasts'))

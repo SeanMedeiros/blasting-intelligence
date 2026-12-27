@@ -40,6 +40,7 @@ def _me(p: Principal) -> dict:
 
 @public.get("/meta")
 def meta(db: Session = Depends(get_db)):
+    """Application name, version, mode, site and operational date (no sign-in required)."""
     from ..services.site import site_name
 
     return {"app": APP_NAME, "version": APP_VERSION, "mode": MODE, "disclaimer": _(clock.banner()) if clock.banner() else None,
@@ -59,6 +60,7 @@ def _set_cookie(resp: Response, token: str) -> None:
 
 @public.post("/auth/login")
 def login(body: LoginIn, request: Request, response: Response, db: Session = Depends(get_db)):
+    """Sign in: sets the session cookie and returns a bearer token and the user."""
     try:
         user = authenticate(db, body.username, body.password)
     finally:
@@ -77,6 +79,7 @@ def login(body: LoginIn, request: Request, response: Response, db: Session = Dep
 
 @public.post("/auth/logout")
 def logout(response: Response, p: Principal = Depends(get_principal), db: Session = Depends(get_db)):
+    """Sign out: ends the current session."""
     s = db.scalars(select(m.AuthSession).where(m.AuthSession.token_hash == p.session_hash)).first()
     if s:
         s.revoked = True
@@ -88,6 +91,7 @@ def logout(response: Response, p: Principal = Depends(get_principal), db: Sessio
 
 @public.get("/auth/me")
 def me(p: Principal = Depends(get_principal)):
+    """The signed-in user and their permissions."""
     return _me(p)
 
 
@@ -98,6 +102,7 @@ class ChangePasswordIn(BaseModel):
 
 @public.post("/auth/change-password")
 def change_password(body: ChangePasswordIn, p: Principal = Depends(get_principal), db: Session = Depends(get_db)):
+    """Change the signed-in user's password."""
     u = db.get(m.AppUser, p.user.id)
     if not verify_password(body.current_password, u.password_hash):
         raise HTTPException(422, _('Current password is incorrect'))
@@ -114,6 +119,7 @@ def change_password(body: ChangePasswordIn, p: Principal = Depends(get_principal
 # ----------------------------------------------------------------------------- administration
 @router.get("/auth/roles")
 def roles(_actor: Actor = Depends(require("users.manage"))):
+    """Roles and their permissions (administrators)."""
     return {"roles": [{"role": r, "permissions": sorted(ROLE_PERMISSIONS[r])} for r in ROLES],
             "permissions": [{"key": k, "description": v} for k, v in PERMISSIONS.items()]}
 
@@ -129,6 +135,7 @@ def _user_out(db: Session, u: m.AppUser) -> dict:
 
 @router.get("/users")
 def list_users(db: Session = Depends(get_db), _actor: Actor = Depends(require("users.manage"))):
+    """User accounts with role, status, last sign-in and open sessions (administrators)."""
     return [_user_out(db, u) for u in db.scalars(select(m.AppUser).order_by(m.AppUser.username))]
 
 
@@ -155,6 +162,7 @@ def _check_personnel(db: Session, pid: int | None) -> None:
 
 @router.post("/users", status_code=201)
 def create_user(body: UserIn, db: Session = Depends(get_db), actor: Actor = Depends(require("users.manage"))):
+    """Create a user account with a temporary password (administrators)."""
     uname = body.username.lower()
     if db.scalars(select(m.AppUser).where(m.AppUser.username == uname)).first():
         raise HTTPException(409, _('Username already exists'))
@@ -191,6 +199,7 @@ def _active_admins(db: Session) -> int:
 
 @router.patch("/users/{uid}")
 def update_user(uid: int, body: UserPatch, db: Session = Depends(get_db), actor: Actor = Depends(require("users.manage"))):
+    """Change an account's details, role or active status, or unlock it (administrators)."""
     u = db.get(m.AppUser, uid)
     if u is None:
         raise HTTPException(404, _('User not found'))
@@ -221,6 +230,7 @@ class ResetIn(BaseModel):
 
 @router.post("/users/{uid}/reset-password")
 def reset_password(uid: int, body: ResetIn, db: Session = Depends(get_db), actor: Actor = Depends(require("users.manage"))):
+    """Set a temporary password for an account, to be changed at next sign-in (administrators)."""
     u = db.get(m.AppUser, uid)
     if u is None:
         raise HTTPException(404, _('User not found'))
@@ -234,5 +244,6 @@ def reset_password(uid: int, body: ResetIn, db: Session = Depends(get_db), actor
 
 @router.get("/users/{uid}/activity")
 def user_activity(uid: int, db: Session = Depends(get_db), _actor: Actor = Depends(require("users.manage"))):
+    """Recent audit-trail entries of an account (administrators)."""
     rows = db.scalars(select(m.AuditLog).where(m.AuditLog.user_id == uid).order_by(m.AuditLog.performed_at.desc()).limit(100))
     return [{"at": _iso(a.performed_at), "entity": a.entity, "entity_id": a.entity_id, "action": a.action} for a in rows]

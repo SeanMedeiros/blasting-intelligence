@@ -86,6 +86,7 @@ class WorkOrderIn(BaseModel):
 
 @router.post("/work-orders", status_code=201)
 def create_work_order(body: WorkOrderIn, db: Session = Depends(get_db), actor: Actor = Depends(require("planning.write"))):
+    """Create a work order."""
     _get(db, m.Area, body.area_id, N_("area"))
     code = _unique(db, m.WorkOrder, body.code, N_("Work order")) if body.code else next_code(db, m.WorkOrder, "WO", body.planned_start)
     wo = m.WorkOrder(code=code, title=body.title.strip(), area_id=body.area_id, wo_type=body.wo_type, status="OPEN",
@@ -111,6 +112,7 @@ class WorkOrderPatch(BaseModel):
 
 @router.patch("/work-orders/{wid}")
 def update_work_order(wid: int, body: WorkOrderPatch, db: Session = Depends(get_db), actor: Actor = Depends(require("planning.write"))):
+    """Update a work order: status, dates, references, tonnes (cancelling needs a reason)."""
     wo = db.get(m.WorkOrder, wid)
     if wo is None:
         raise HTTPException(404, _('Work order not found'))
@@ -173,6 +175,7 @@ def _open_wo(db: Session, wid: int) -> m.WorkOrder:
 
 @router.post("/work-orders/{wid}/schedule-items", status_code=201)
 def add_schedule_item(wid: int, body: ScheduleItemIn, db: Session = Depends(get_db), actor: Actor = Depends(require("planning.write"))):
+    """Add an activity to a work order."""
     wo = _open_wo(db, wid)
     _get(db, m.Personnel, body.responsible_id, N_("responsible person"), required=False)
     it = m.ScheduleItem(work_order_id=wo.id, activity=body.activity, planned_date=body.planned_date, status="PLANNED",
@@ -216,6 +219,7 @@ class CancelIn(BaseModel):
 
 @router.post("/schedule-items/{iid}/cancel")
 def cancel_schedule_item(iid: int, body: CancelIn, db: Session = Depends(get_db), actor: Actor = Depends(require("planning.write"))):
+    """Cancel an activity with a reason."""
     it = db.get(m.ScheduleItem, iid)
     if it is None:
         raise HTTPException(404, _('Activity not found'))
@@ -240,6 +244,7 @@ class DeliveryIn(BaseModel):
 
 @router.post("/deliveries", status_code=201)
 def create_delivery(body: DeliveryIn, db: Session = Depends(get_db), actor: Actor = Depends(require("planning.write"))):
+    """Plan a product delivery."""
     _get(db, m.Area, body.destination_area_id, N_("area"))
     code = _unique(db, m.Delivery, body.code, N_("Delivery")) if body.code else next_code(db, m.Delivery, "DL", body.planned_date, 3)
     d = m.Delivery(code=code, product_name=body.product_name.strip(), destination_area_id=body.destination_area_id,
@@ -263,6 +268,7 @@ class PatternIn(BaseModel):
 
 @router.post("/patterns", status_code=201)
 def create_pattern(body: PatternIn, db: Session = Depends(get_db), actor: Actor = Depends(require("pattern.manage"))):
+    """Create a drill pattern."""
     bench = _get(db, m.Bench, body.bench_id, N_("bench"))
     code = _unique(db, m.DrillPattern, body.code, N_("Pattern")) if body.code else next_code(db, m.DrillPattern, f"PT-{bench.code}")
     p = m.DrillPattern(code=code, bench_id=bench.id, design_document_ref=body.design_document_ref.strip(),
@@ -388,6 +394,7 @@ async def import_holes(pid: int, file: UploadFile = File(...), dry_run: bool = Q
 
 @router.get("/patterns/holes-template.csv")
 def holes_template():
+    """Template of the drillhole design CSV."""
     from fastapi.responses import Response
 
     txt = ("# Drillhole design export: one line per hole, coordinates in the mine grid (m).\n"
@@ -404,6 +411,7 @@ class DrilledIn(BaseModel):
 
 @router.post("/patterns/{pid}/drilled")
 def pattern_drilled(pid: int, body: DrilledIn, db: Session = Depends(get_db), actor: Actor = Depends(require("pattern.manage"))):
+    """Record that a pattern has been drilled."""
     p = _pattern(db, pid)
     if not p.holes:
         raise HTTPException(409, _('Import the drillhole design first'))
@@ -439,6 +447,7 @@ def add_loading_reference(pid: int, body: LoadingRefIn, db: Session = Depends(ge
 
 @router.delete("/patterns/{pid}")
 def delete_pattern(pid: int, db: Session = Depends(get_db), actor: Actor = Depends(require("pattern.manage"))):
+    """Delete a pattern not used by a blast and without measurements."""
     p = _pattern(db, pid)
     if db.scalars(select(m.Blast).where(m.Blast.pattern_id == p.id)).first():
         raise HTTPException(409, _('A blast uses this pattern'))
@@ -482,6 +491,7 @@ def instantiate_blast_records(db: Session, b: m.Blast, area_id: int) -> None:
 
 @router.post("/blasts", status_code=201)
 def create_blast(body: BlastIn, db: Session = Depends(get_db), actor: Actor = Depends(require("planning.write"))):
+    """Create a blast (status PLANNED) with the site's checkpoints and pre-blast checklist."""
     wo = _open_wo(db, body.work_order_id)
     if wo.wo_type != "BLAST":
         raise HTTPException(422, _('Work order {code} is not a blast work order', code=wo.code))
@@ -574,6 +584,7 @@ def create_detonator_record(bid: int, body: DetonatorIssueIn, db: Session = Depe
 # ----------------------------------------------------------------------------- templates
 @router.get("/templates")
 def get_templates(db: Session = Depends(get_db), _actor: Actor = Depends(signed_in)):
+    """The site's record templates."""
     return {name: {"items": tpl.get(db, name), "is_default": tpl.get(db, name) == tpl.default(name)} for name in tpl.DEFAULTS} | {
         "_meta": {"stages": list(tpl.STAGES), "activities": list(tpl.ACTIVITIES), "test_types": list(tpl.TEST_TYPES), "required_checkpoint": tpl.translate(tpl.AUTH_CHECKPOINT, DEFAULT_LANGUAGE),
                   "note": _("Changes apply to blasts and work orders created afterwards; existing records keep their version.")}}
@@ -586,6 +597,7 @@ class TemplateIn(BaseModel):
 
 @router.put("/templates/{name}")
 def put_template(name: str, body: TemplateIn, db: Session = Depends(get_db), actor: Actor = Depends(require("masterdata.manage"))):
+    """Replace a record template (source document required)."""
     try:
         items = tpl.validate(name, body.items)
     except ValueError as e:

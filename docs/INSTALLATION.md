@@ -1,4 +1,9 @@
-# Installation Guide (Windows)
+# Installation guide — site server (Windows)
+
+> [!TIP]
+> For **one computer**, the [desktop application](DESKTOP.md) is simpler: an installer, nothing else to install.
+> This guide installs the application from the release package on a Windows computer that will serve one or
+> several users; [DEPLOYMENT.md](DEPLOYMENT.md) then makes it reachable from the site network over HTTPS.
 
 ## Requirements
 - Windows 10 or 11, 8 GB RAM recommended.
@@ -12,7 +17,7 @@
 2. Double-click **`setup.bat`**. It:
    - creates a virtual environment `.venv`,
    - installs the Python packages from `backend\requirements.txt`,
-   - runs the 155 automated tests on a temporary database (all must pass; one PostgreSQL-only test is skipped),
+   - runs the automated tests on a temporary database (all must pass; one PostgreSQL-only test is skipped),
    - creates or upgrades the **production** database `data\blasting.db` — it **never deletes data** (an existing database is backed up before any upgrade),
    - if no account exists, **asks for the first administrator** (username, full name, password).
 3. Double-click **`start.bat`**. A console window opens (keep it open) and the browser opens http://127.0.0.1:8000. Sign in with the administrator account; the dashboard shows a **Getting started** checklist (site, areas, benches, personnel, equipment, instruments, calibrations, monitoring stations, reference limits, KPI targets, user accounts).
@@ -61,7 +66,7 @@
 | "The server was not started. Fix the settings…" | `start.bat` / the service checked `server.env` and found a problem (shown above the message): fix it; `cd backend` → `python -m app.serve --check` re-checks. |
 | 3D view is black | Update the graphics driver or use Chrome; check `chrome://gpu` shows WebGL "Hardware accelerated". |
 | Forgot the administrator password | Another administrator resets it in **Users & Access**, or from `backend\` with the virtual environment active: `python -m app.manage set-password admin` (also unlocks the account). |
-| Tests fail in setup | Delete `.venv` and `data\demo.db`, then run `setup.bat` again. |
+| Tests fail in setup | Delete the `.venv` folder, then run `setup.bat` again. If they still fail, open an issue with the output. |
 | LAZ import refused | Optional: `.venv\Scripts\pip install lazrs`. |
 | Windows SmartScreen warning on .bat | "More info" → "Run anyway" (scripts are plain text and can be opened in Notepad). |
 
@@ -91,5 +96,5 @@ python e2e/smoke.py                               # end-to-end (needs: pip insta
 3. **Moving existing data from SQLite:** stop the server, then from `backend\`:
    `python -m app.manage copy-db --to postgresql+psycopg://blasting:PASSWORD@SERVER:5432/blasting`
    (copies every table, checks row counts). Then set `BI_DATABASE_URL` as above and start the server.
-   **Starting empty instead:** just start the server — the schema is created (the demonstration dataset is generated on an empty database in this version).
+   **Starting empty instead:** just start the server — the schema is created and the first administrator is set up as on SQLite.
 4. Check with `python -m app.manage db-current` or in *Settings → Database & backups*.

@@ -34,5 +34,8 @@ End-to-end: `pip install playwright && python -m playwright install chromium`, s
 - Backend: FastAPI + SQLAlchemy 2; schema changes through an Alembic migration in `backend/migrations`.
 - Server texts in English wrapped in `_()`, `N_()` or `S_()`; add the French text to `backend/app/locales/fr.py`
   (`python tools/i18n_extract.py --missing` must report 0). UI texts in `frontend/src/i18n/en.json` and `fr.json`.
-- Keep `docs/` in step with behaviour (user manual, architecture, testing report).
+- Keep `docs/` in step with behaviour: the user-guide page of the module, the reference pages, the architecture,
+  the testing report and `CHANGELOG.md` (under *Unreleased*). After changing permissions, KPIs or API endpoints run
+  `python tools/docs_reference.py` from `backend/` (the test suite fails while the generated reference is stale).
+  Give every new endpoint a one-line docstring: it is its description in `/docs` and in `docs/reference/api.md`.
 - By submitting a contribution you agree that it is licensed under the Apache License 2.0 (see LICENSE).
