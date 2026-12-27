@@ -5,8 +5,11 @@ title: "Blasting Intelligence — Integrated Drilling, Blasting, 3D Scanning & T
 version: "0.10.2"
 date-released: "2026-12-27"
 license: Apache-2.0
-doi: "10.5281/zenodo.25692387"
+doi: "10.5281/zenodo.25692388"
 identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25692388"
+    description: "Zenodo archive, all versions (resolves to the latest)"
   - type: doi
     value: "10.5281/zenodo.25692387"
     description: "Zenodo archive of version 0.10.2"

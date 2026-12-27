@@ -1,7 +1,7 @@
 # Blasting Intelligence
 
 [![CI](https://github.com/SeanMedeiros/blasting-intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/SeanMedeiros/blasting-intelligence/actions/workflows/ci.yml)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25692387.svg)](https://doi.org/10.5281/zenodo.25692387)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25692388.svg)](https://doi.org/10.5281/zenodo.25692388)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)
 ![EN / FR](https://img.shields.io/badge/i18n-English%20%7C%20Fran%C3%A7ais-orange)
@@ -112,7 +112,7 @@ Configuration (environment variables): `BI_MODE` (production | demo), `BI_TIMEZO
 
 ## Citation
 
-If you use Blasting Intelligence in your work, please cite it — see [CITATION.cff](CITATION.cff) (GitHub: *Cite this repository*). Archived on Zenodo: [doi:10.5281/zenodo.25692387](https://doi.org/10.5281/zenodo.25692387) (v0.10.2); each release gets its own DOI.
+If you use Blasting Intelligence in your work, please cite it — see [CITATION.cff](CITATION.cff) (GitHub: *Cite this repository*). Archived on Zenodo: [doi:10.5281/zenodo.25692388](https://doi.org/10.5281/zenodo.25692388) (all versions, resolves to the latest); each release also gets its own DOI, e.g. v0.10.2 [doi:10.5281/zenodo.25692387](https://doi.org/10.5281/zenodo.25692387).
 
 ## Licence
 
