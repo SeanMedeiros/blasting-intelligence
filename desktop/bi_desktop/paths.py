@@ -14,14 +14,26 @@ FROZEN = getattr(sys, "frozen", False)
 if FROZEN:  # PyInstaller: bundled files are unpacked next to the executable (onedir build)
     BUNDLE = Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent))
     FRONTEND_DIST = BUNDLE / "frontend_dist"
-    ICON = BUNDLE / "desktop_icons" / "icon.png"
+    ICONS = BUNDLE / "desktop_icons"
 else:  # running from a source checkout: python -m bi_desktop (from desktop/)
     REPO = Path(__file__).resolve().parents[2]
     BUNDLE = REPO / "backend"
     FRONTEND_DIST = REPO / "frontend" / "dist"
-    ICON = REPO / "desktop" / "icons" / "icon.png"
+    ICONS = REPO / "desktop" / "icons"
     if str(BUNDLE) not in sys.path:
         sys.path.insert(0, str(BUNDLE))
+
+
+def window_icon() -> str | None:
+    """Icon for the window/taskbar. Windows Forms accepts only .ico (a PNG makes it throw and the program
+    close at start); macOS takes the icon from the app bundle; Linux (Qt) uses the PNG."""
+    if sys.platform.startswith("win"):
+        f = ICONS / "icon.ico"
+    elif sys.platform == "darwin":
+        return None
+    else:
+        f = ICONS / "icon.png"
+    return str(f) if f.is_file() else None
 
 
 def user_root(override: str | None = None) -> Path:

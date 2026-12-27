@@ -122,7 +122,7 @@ def _gui_check(url: str) -> str:
     what it shows. (evaluate_js is not used: it relies on eval(), which the application's CSP forbids.)"""
     import webview
 
-    from .main import _gui, _resource
+    from .main import WINDOW_OPTIONS, _gui, _resource, start_options
 
     outcome: dict = {}
     got = threading.Event()
@@ -138,7 +138,12 @@ def _gui_check(url: str) -> str:
         def save_file(self, *a):  # same name as the real API, so the bridge finds it
             return {"error": "self-test"}
 
-    window = webview.create_window("Blasting Intelligence — self-test", url + "/", js_api=Probe(), width=1280, height=800)
+    from webview.menu import Menu, MenuAction
+
+    # Same window options, menu, icon and persistent storage as a normal start (a Windows-only icon problem
+    # once passed the self-test because the test window had no icon).
+    window = webview.create_window("Blasting Intelligence — self-test", url + "/", js_api=Probe(),
+                                   menu=[Menu("Site", [MenuAction("Quit", lambda: window.destroy())])], **WINDOW_OPTIONS)
     ask = ("window.pywebview && window.pywebview.api && window.pywebview.api.report("
            "document.body ? document.body.innerText.slice(0, 400) : '', !!window.__biDesktopBridge, "
            "Object.keys(window.pywebview.api).join(','))")
@@ -159,7 +164,11 @@ def _gui_check(url: str) -> str:
             time.sleep(0.5)
             window.destroy()
 
-    webview.start(probe, gui=_gui(), private_mode=True)
+    storage = Path(tempfile.mkdtemp(prefix="bi-selftest-webview-"))
+    try:
+        webview.start(probe, **start_options(_gui(), storage))
+    finally:
+        shutil.rmtree(storage, ignore_errors=True)
     if "error" in outcome:
         raise RuntimeError(outcome["error"])
     if not outcome.get("bridge") or "save_file" not in outcome.get("api", ""):

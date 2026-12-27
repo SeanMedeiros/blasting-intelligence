@@ -97,6 +97,41 @@ jobs:
           Get-Content selftest.json
           if ($p.ExitCode -ne 0) { Get-Content "$env:LOCALAPPDATA\Blasting Intelligence\desktop.log" -ErrorAction SilentlyContinue; exit 1 }
 
+      - name: Install and start like a user (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          # Silent per-user install of the installer just built, then a normal start (Start-menu shortcut):
+          # the program must still be running with its window after 30 s.
+          $setup = Get-ChildItem desktop\release\*-setup.exe | Select-Object -First 1
+          if ($setup) {
+            Start-Process $setup.FullName -ArgumentList "/VERYSILENT","/CURRENTUSER","/SUPPRESSMSGBOXES","/NORESTART" -Wait
+            $exe = "$env:LOCALAPPDATA\Programs\Blasting Intelligence\BlastingIntelligence.exe"
+          } else { $exe = "desktop\dist\BlastingIntelligence\BlastingIntelligence.exe" }
+          $p = Start-Process $exe -PassThru
+          Start-Sleep -Seconds 30
+          $p.Refresh()
+          $ok = -not $p.HasExited -and $p.MainWindowTitle -like "Blasting Intelligence*"
+          "running=$(-not $p.HasExited) window='$($p.MainWindowTitle)'"
+          if (-not $p.HasExited) { Stop-Process -Id $p.Id }
+          if (-not $ok) {
+            Get-Content "$env:LOCALAPPDATA\Blasting Intelligence\desktop.log" -ErrorAction SilentlyContinue | Select-Object -Last 40
+            Get-WinEvent -LogName Application -MaxEvents 10 | Where-Object ProviderName -in ".NET Runtime","Application Error" | Format-List Message | Out-String -Width 250
+            exit 1
+          }
+
+      - name: Start like a user (macOS, Linux)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            "desktop/dist/Blasting Intelligence.app/Contents/MacOS/BlastingIntelligence" & pid=$!
+          else
+            xvfb-run -a -s "-screen 0 1440x900x24" desktop/dist/BlastingIntelligence/BlastingIntelligence & pid=$!
+          fi
+          sleep 30
+          if kill -0 $pid 2>/dev/null; then echo "running after 30 s"; kill $pid; else wait $pid; echo "exited with $?"; exit 1; fi
+
       - name: Self-test report
         if: always()
         shell: bash

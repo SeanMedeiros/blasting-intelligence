@@ -49,6 +49,9 @@ The demonstration covers the full operational scope with simulated data. A real 
 - 3D viewer degrades to a message when the computer has no WebGL; the rest of the page stays usable.
 - PLY import with an in-house reader (no GPL dependency).
 
+## Done in v0.10.1
+- Windows desktop program closed at start (the window was given a PNG icon; Windows needs .ico). The self-test now opens the window exactly as a normal start, and the build pipeline installs the Windows installer and starts the program like a user on every system.
+
 ## Next candidates
 - Code-signing and notarization of the desktop packages (Windows Authenticode, Apple Developer ID); automatic update check.
 - Product codes as master data (today a free code on batches and limits).

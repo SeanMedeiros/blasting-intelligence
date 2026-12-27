@@ -62,7 +62,7 @@ TIMEZONE = os.getenv("BI_TIMEZONE", "America/Toronto")
 DEMO_TODAY = date.fromisoformat(os.getenv("BI_DEMO_TODAY", "2026-12-04"))
 
 APP_NAME = "Blasting Intelligence"
-APP_VERSION = "0.10.0"
+APP_VERSION = "0.10.1"
 DATA_DISCLAIMER = "DEMONSTRATION DATA — FICTIONAL SITE" if IS_DEMO else ""
 
 # Post-blast review due this many days after firing (created automatically when the blast is fired)

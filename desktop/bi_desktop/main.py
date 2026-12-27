@@ -224,8 +224,7 @@ class Desktop:
         webview.settings["ALLOW_DOWNLOADS"] = True  # fallback for downloads the bridge does not handle
         webview.settings["OPEN_EXTERNAL_LINKS_IN_BROWSER"] = True
         self.window = webview.create_window(TITLE, html=_resource("launcher.html"), js_api=Api(self),
-                                            width=1440, height=900, min_size=(1024, 680), background_color="#0b1220",
-                                            text_select=True, zoomable=True, menu=self.menu())
+                                            menu=self.menu(), **WINDOW_OPTIONS)
         self.window.events.loaded += self.on_loaded
         gui = _gui()
         if gui == "qt":
@@ -233,12 +232,23 @@ class Desktop:
         storage = self.root / "webview"
         storage.mkdir(exist_ok=True)
         try:
-            webview.start(gui=gui, private_mode=False, storage_path=str(storage), debug=self.args.debug,
-                          icon=str(paths.ICON) if paths.ICON.is_file() else None)
+            webview.start(**start_options(gui, storage, self.args.debug))
         finally:
             if self.server:
                 self.server.stop()
         return 0
+
+
+# Shared with the self-test, so that it opens the window exactly as a normal start does.
+WINDOW_OPTIONS = dict(width=1440, height=900, min_size=(1024, 680), background_color="#0b1220",
+                      text_select=True, zoomable=True)
+
+
+def start_options(gui, storage: Path | None, debug: bool = False) -> dict:
+    opts = dict(gui=gui, debug=debug, icon=paths.window_icon())
+    if storage is not None:
+        opts.update(private_mode=False, storage_path=str(storage))
+    return opts
 
 
 REPO_URL = "https://github.com/SeanMedeiros/blasting-intelligence"
