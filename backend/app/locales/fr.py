@@ -304,6 +304,7 @@ FR: dict[str, str] = {
     'A survey cannot be compared with itself': 'Un levé ne peut pas être comparé à lui-même',
     'No numeric x y z rows found': 'Aucune ligne numérique x y z trouvée',
     'Design comparison is only available for surveys in the local face coordinate system': 'La comparaison à la conception est offerte seulement pour les levés dans le système de coordonnées local du front',
+    'Could not read {v} file: {e}': 'Lecture du fichier {v} impossible : {e}',
     "Could not read {v} file: {e}. For LAZ install 'lazrs' (pip install lazrs).": 'Lecture du fichier {v} impossible : {e}. Pour LAZ, installez « lazrs » (pip install lazrs).',
     'Event not found': 'Événement introuvable',
     'No waveform — data quality {quality}': "Pas de forme d'onde — qualité des données {quality}",

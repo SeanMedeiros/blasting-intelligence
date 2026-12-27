@@ -41,7 +41,7 @@ frontend/dist/             pre-built SPA served by FastAPI at "/"
 | 3D | three.js via @react-three/fiber + drei | Point cloud, mesh, section plane, holes, gizmo |
 | API | FastAPI + Pydantic v2 | Validation, OpenAPI docs at `/docs` |
 | ORM / DB | SQLAlchemy 2.0, Alembic; SQLite or PostgreSQL (psycopg 3) | SQLite for a single workstation, PostgreSQL for a shared server; same code and tests on both |
-| Geometry | numpy, scipy (cKDTree), laspy, plyfile | C2C distance, LAS/PLY I/O |
+| Geometry | numpy, scipy (cKDTree), laspy, in-house PLY reader (`app/geometry/ply.py`) | C2C distance, LAS/PLY I/O |
 | Reports | ReportLab + matplotlib | Pure Python, works on Windows (no GTK) |
 | Tests | pytest + FastAPI TestClient; Playwright (end-to-end) | see TESTING_REPORT.md |
 

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Blasting Intelligence</title>
+<style>
+  :root { color-scheme: dark; --bg:#0b1220; --panel:#121b2c; --line:#26324a; --fg:#e7ecf3; --fg2:#9aa7bd; --acc:#e8742c; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); font:14px/1.45 "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  body { display:flex; align-items:center; justify-content:center; padding:24px; }
+  .wrap { width:100%; max-width:760px; }
+  header { display:flex; align-items:center; gap:12px; margin-bottom:22px; }
+  header h1 { font-size:20px; margin:0; letter-spacing:.2px; }
+  header small { display:block; color:var(--fg2); font-size:12px; }
+  .lang { margin-left:auto; display:flex; gap:4px; }
+  .lang button { background:none; border:1px solid var(--line); color:var(--fg2); border-radius:4px; padding:3px 8px; cursor:pointer; font:inherit; font-size:12px; }
+  .lang button.on { color:var(--fg); border-color:var(--acc); }
+  .cards { display:grid; grid-template-columns:repeat(2, 1fr); gap:12px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:16px; text-align:left; color:var(--fg); font:inherit; cursor:pointer; display:flex; flex-direction:column; gap:6px; min-height:150px; }
+  .card:hover, .card:focus-visible { border-color:var(--acc); outline:none; }
+  .card b { font-size:15px; }
+  .card span { color:var(--fg2); font-size:12.5px; }
+  .card .tag { margin-top:auto; font-size:11px; color:var(--acc); text-transform:uppercase; letter-spacing:.6px; }
+  .row { display:flex; gap:8px; margin-top:14px; align-items:center; }
+  input[type=url] { flex:1; background:var(--panel); border:1px solid var(--line); color:var(--fg); border-radius:6px; padding:8px 10px; font:inherit; }
+  input[type=url]:focus { outline:none; border-color:var(--acc); }
+  .btn { background:var(--acc); color:#0b1220; border:0; border-radius:6px; padding:8px 14px; font:inherit; font-weight:600; cursor:pointer; }
+  .btn.ghost { background:none; color:var(--fg); border:1px solid var(--line); font-weight:500; }
+  label.rem { display:flex; gap:6px; align-items:center; color:var(--fg2); font-size:12.5px; margin-top:16px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:18px; }
+  .hidden { display:none !important; }
+  .msg { margin-top:14px; color:var(--fg2); font-size:12.5px; min-height:18px; }
+  .msg.err { color:#ff8a8a; }
+  code.pw { display:inline-block; font:600 18px ui-monospace, Consolas, monospace; background:#0b1220; border:1px solid var(--acc); padding:6px 12px; border-radius:6px; user-select:all; }
+  .spin { width:28px; height:28px; border:3px solid var(--line); border-top-color:var(--acc); border-radius:50%; animation:s 0.9s linear infinite; }
+  @keyframes s { to { transform:rotate(360deg); } }
+  footer { margin-top:18px; color:var(--fg2); font-size:11.5px; }
+  @media (max-width:640px) { .cards { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg width="40" height="40" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#0b1220" stroke="#26324a"/><path d="M6 23 L13 11 L18 18 L21 14 L26 23 Z" fill="none" stroke="#e8742c" stroke-width="2.4" stroke-linejoin="round"/></svg>
+    <div><h1>Blasting Intelligence</h1><small data-t="subtitle"></small></div>
+    <div class="lang"><button data-lang="en">EN</button><button data-lang="fr">FR</button></div>
+  </header>
+
+  <section id="choose">
+    <div class="cards">
+      <button class="card" data-mode="site"><b data-t="siteT"></b><span data-t="siteD"></span><em class="tag" data-t="siteTag"></em></button>
+      <button class="card" data-mode="demo"><b data-t="demoT"></b><span data-t="demoD"></span><em class="tag" data-t="demoTag"></em></button>
+    </div>
+    <label class="rem"><input type="checkbox" id="remember"> <span data-t="remember"></span></label>
+    <div id="msg" class="msg" role="status"></div>
+  </section>
+
+  <section id="busy" class="panel hidden" style="display:flex;gap:14px;align-items:center">
+    <div class="spin"></div><div><b data-t="starting"></b><div class="msg" style="margin:4px 0 0" data-t="startingD"></div></div>
+  </section>
+
+  <section id="firstRun" class="panel hidden">
+    <b data-t="firstT"></b>
+    <p data-t="firstD"></p>
+    <p><span data-t="user"></span> <code class="pw">admin</code> &nbsp; <span data-t="password"></span> <code class="pw" id="pw"></code></p>
+    <p class="msg" data-t="firstNote"></p>
+    <div class="row"><button class="btn" id="continue" data-t="continue"></button><button class="btn ghost" id="copy" data-t="copy"></button></div>
+  </section>
+
+  <footer data-t="footer"></footer>
+</div>
+<script>
+const T = {
+  en: {
+    subtitle: "Drilling, blasting, 3D scanning and technical performance",
+    siteT: "My site", siteD: "Your site's records, stored on this computer. The first start creates the administrator account. For a database shared by several users over the network, use the site server from a web browser.", siteTag: "Production",
+    demoT: "Demonstration", demoD: "A fictional site with sample data, for training and evaluation. Never mixed with your records.", demoTag: "Fictional data",
+    remember: "Open this choice directly next time (change it later from the menu: Site → Change site)",
+    starting: "Starting…", startingD: "Preparing the database. The first start of the demonstration takes a little longer.",
+    firstT: "Administrator account created", firstD: "Write down this one-time password. You will choose your own password at first sign-in.",
+    user: "User", password: "Password",
+    firstNote: "The password is also kept in the data folder (initial-admin-password.txt) until you change it.",
+    continue: "Continue to sign-in", copy: "Copy password", copied: "Copied",
+    already: "Blasting Intelligence is already open with this data folder. Use the window that is already open.",
+    footer: "Engineering decisions, blasting authorization and area clearance remain with qualified, authorized personnel under site procedures."
+  },
+  fr: {
+    subtitle: "Forage, sautage, numérisation 3D et performance technique",
+    siteT: "Mon site", siteD: "Les registres de votre site, conservés sur cet ordinateur. Le premier démarrage crée le compte administrateur. Pour une base partagée par plusieurs utilisateurs en réseau, utilisez le serveur du site dans un navigateur.", siteTag: "Production",
+    demoT: "Démonstration", demoD: "Un site fictif avec des données d'exemple, pour la formation et l'évaluation. Jamais mêlé à vos registres.", demoTag: "Données fictives",
+    remember: "Ouvrir directement ce choix la prochaine fois (modifiable par le menu : Site → Changer de site)",
+    starting: "Démarrage…", startingD: "Préparation de la base de données. Le premier démarrage de la démonstration prend un peu plus de temps.",
+    firstT: "Compte administrateur créé", firstD: "Notez ce mot de passe à usage unique. Vous choisirez votre propre mot de passe à la première connexion.",
+    user: "Utilisateur", password: "Mot de passe",
+    firstNote: "Le mot de passe est aussi conservé dans le dossier de données (initial-admin-password.txt) jusqu'à ce que vous le changiez.",
+    continue: "Continuer vers la connexion", copy: "Copier le mot de passe", copied: "Copié",
+    already: "Blasting Intelligence est déjà ouvert avec ce dossier de données. Utilisez la fenêtre déjà ouverte.",
+    footer: "Les décisions d'ingénierie, l'autorisation de sautage et la libération des zones relèvent du personnel qualifié et autorisé, selon les procédures du site."
+  }
+};
+// The launcher page has no web origin, so no browser storage: the language is kept by the desktop process.
+let lang = (navigator.language || "en").slice(0, 2) === "fr" ? "fr" : "en";
+const $ = (id) => document.getElementById(id);
+function apply() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = T[lang][e.dataset.t]; });
+  document.querySelectorAll("[data-lang]").forEach((b) => b.classList.toggle("on", b.dataset.lang === lang));
+}
+document.querySelectorAll("[data-lang]").forEach((b) => b.onclick = () => {
+  lang = b.dataset.lang;
+  apply();
+  if (window.pywebview) window.pywebview.api.set_lang(lang);
+});
+function show(id) { ["choose", "busy", "firstRun"].forEach((s) => $(s).classList.toggle("hidden", s !== id)); }
+function msg(text, err) { $("msg").textContent = text || ""; $("msg").classList.toggle("err", !!err); }
+
+async function open(mode) {
+  msg("");
+  show("busy");
+  const r = await window.pywebview.api.open(mode, $("remember").checked, lang);
+  if (!r || r.ok) return;                       // the window is now loading the application
+  if (r.admin_password) { $("pw").textContent = r.admin_password; show("firstRun"); return; }
+  show("choose");
+  msg(r.error === "already-running" ? T[lang].already : r.error, true);
+}
+document.querySelectorAll(".card").forEach((c) => c.onclick = () => open(c.dataset.mode));
+$("continue").onclick = () => window.pywebview.api.go();
+$("copy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($("pw").textContent);
+    $("copy").textContent = T[lang].copied;
+  } catch (e) {  // no clipboard access in this webview: select the text for Ctrl/Cmd+C
+    const r = document.createRange(); r.selectNodeContents($("pw"));
+    const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+  }
+};
+apply();
+window.addEventListener("pywebviewready", async () => {
+  const s = await window.pywebview.api.state();
+  $("remember").checked = !!s.remember;
+  if (s.lang) { lang = s.lang; apply(); }
+  if (s.autostart) open(s.autostart);
+});
+</script>
+</body>
+</html>

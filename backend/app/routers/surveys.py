@@ -426,12 +426,16 @@ def _parse_upload(name: str, raw: bytes) -> tuple[np.ndarray, np.ndarray]:
             inten = np.nan_to_num((inten - lo) / (hi - lo) if hi > lo else np.full(len(a), 0.5), nan=0.5)
         return a[:, :3], inten.astype(np.float32)
     if ext == "ply":
-        from plyfile import PlyData
+        from ..geometry.ply import PlyError, read_vertices
 
-        v = PlyData.read(io.BytesIO(raw))["vertex"]
-        xyz = np.c_[v["x"], v["y"], v["z"]].astype(float)
-        names = v.data.dtype.names
-        inten = np.asarray(v["intensity"], float) if "intensity" in names else np.full(len(xyz), 0.5)
+        try:
+            v = read_vertices(raw)
+            xyz = np.c_[v["x"], v["y"], v["z"]].astype(float)
+        except (PlyError, KeyError, ValueError) as e:
+            raise HTTPException(422, _("Could not read {v} file: {e}", v="PLY", e=e)) from e
+        if not len(xyz):
+            raise HTTPException(422, _('No numeric x y z rows found'))
+        inten = np.asarray(v["intensity"], float) if "intensity" in v else np.full(len(xyz), 0.5)
         if inten.max() > 1:
             inten = inten / inten.max()
         return xyz, inten.astype(np.float32)

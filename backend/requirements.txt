@@ -9,7 +9,6 @@ reportlab>=4.1
 cryptography>=42  # HTTPS certificates (make-cert, import-pfx)
 matplotlib>=3.8
 laspy>=2.5
-plyfile>=1.0
 pytest>=8.0
 httpx>=0.27
 pypdf>=4.0  # tests: text extraction from generated PDFs

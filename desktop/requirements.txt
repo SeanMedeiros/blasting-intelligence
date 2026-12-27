@@ -1,0 +1,8 @@
+# Desktop application: the backend requirements plus the native window and the packager.
+-r ../backend/requirements.txt
+pywebview>=6.2,<7
+# Linux window: Qt WebEngine through Qt for Python (PySide6, LGPL-3.0), bundled in the Linux package
+PySide6-WebEngine>=6.12 ; sys_platform == "linux"   # brings PySide6-Essentials and -Addons
+QtPy>=2.4 ; sys_platform == "linux"
+platformdirs>=4.2
+pyinstaller>=6.10

@@ -1,4 +1,4 @@
-# Testing Report — Blasting Intelligence v0.9.0
+# Testing Report — Blasting Intelligence v0.10.0
 
 | Item | Value |
 |---|---|
@@ -7,6 +7,25 @@
 | Data | Deterministic demonstration dataset "Lac-Boréal Mine (fictional)", demo date 2026-12-04 |
 | Test environment | Linux x86-64; Python 3.13 (development) and **Python 3.11 clean virtual environment** (minimum supported); **SQLite and PostgreSQL 16**; Chromium (Playwright) with SwiftShader WebGL |
 | Not yet tested | The site's own Windows workstation and server (the automated suite passes on GitHub's Windows runner). Action: run `setup.bat` (includes the backend tests) and `e2e/smoke.py`; on the server `install_service.bat` and the acceptance check of DEPLOYMENT.md §8. The PowerShell service script was parsed and its helper functions (settings, health probe, exit codes) exercised with PowerShell 7.4 on Linux; the Task Scheduler / firewall / icacls calls themselves could not be run here. |
+
+## 0. Desktop application (v0.10.0, 27 December 2026)
+
+| Check | Result |
+|---|---|
+| Backend suite after the desktop changes (desktop CSP, PLY reader) — SQLite | **159 passed, 1 skipped** |
+| `--self-test` from source, Linux (Qt WebEngine through PySide6, Xvfb) | **8 / 8 passed** — server start with demo generation, bundled files, health, sign-in, API read, French PDF, PLY export, window renders the sign-in page with the download bridge active |
+| `--self-test` of the packaged Linux build (PyInstaller) and of the AppImage | **8 / 8** and **7 / 7** (`--no-gui`) passed |
+| Window driven end to end (Linux, Xvfb): start window → demonstration → sign-in → dashboard, 3D scanning, drillholes, KPI, reports → PDF opened with the system viewer, CSV saved through the save dialog | Passed |
+| Window, first start of a real site: administrator created, one-time password shown, continue to sign-in | Passed |
+| No WebGL (Xvfb without GPU): 3D panel shows the explanatory message, rest of the page usable | Passed (before the fix, the page went blank) |
+| Windows (WebView2) and macOS (WebKit) packages | Built and self-tested by the *Desktop* workflow on GitHub runners; see that workflow's run. Not tried on a physical Windows or Mac workstation by hand. |
+
+Found and fixed: the application's Content-Security-Policy blocked the window's script bridge (`new Function`) and
+the CSV export's `blob:` read → relaxed only for the desktop's loopback server (tests added); the CSV export link was
+clicked outside the document and its URL released immediately → fixed (also helps Firefox); the start window used
+browser storage on a page without origin → language kept by the program; `plyfile` (GPL-3.0) would have been
+redistributed in the packages → replaced by an in-house reader with tests; Linux window first built on PyQt6
+(GPL) → PySide6 (LGPL-3.0).
 
 ## 1. Summary
 

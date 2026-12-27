@@ -371,7 +371,8 @@
       "TOE_DISTANCE_ABOVE_REFERENCE": "Pied au-dessus de la réf."
     },
     "frontRowRef": "Référence : distance minimale ≥ {{min}} m, distance au pied ≤ {{toe}} m. Les signalements sont transmis à l’ingénieur forage-sautage.",
-    "limitations": "Limites de cette version : levés synthétiques (générés de façon déterministe par levé); le navigateur affiche un échantillon décimé; distance nuage-à-nuage par plus proche voisin point-à-plan avec normales ACP; aucun recalage des données importées; pas d’octree/LOD pour les nuages de plusieurs millions de points."
+    "limitations": "Limites de cette version : levés synthétiques (générés de façon déterministe par levé); le navigateur affiche un échantillon décimé; distance nuage-à-nuage par plus proche voisin point-à-plan avec normales ACP; aucun recalage des données importées; pas d’octree/LOD pour les nuages de plusieurs millions de points.",
+    "noWebgl": "Vue 3D indisponible : le graphisme de cet ordinateur (WebGL) n'a pas pu démarrer. Les statistiques, coupes et exportations restent disponibles. La mise à jour du pilote graphique rétablit généralement la vue 3D."
   },
   "dh": {
     "title": "Vérification des trous de forage",

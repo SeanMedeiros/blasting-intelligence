@@ -219,3 +219,35 @@ def test_capa_and_csv(client):
     assert "DEMONSTRATION DATA" in csv_ and "hole_code" in csv_
     assert client.get("/api/v1/drillholes/trend", params={"bench": "SP-B275"}).json()
     assert client.get("/api/v1/drillholes/outstanding").json()
+
+
+def test_ply_reader_formats():
+    """In-house PLY reader: ASCII, big-endian binary, elements before the vertices, faces after them."""
+    import numpy as np
+
+    from app.geometry.ply import PlyError, read_vertices
+
+    pts = np.array([[1.0, 2.0, 3.0, 10], [4.0, 5.0, 6.0, 20], [7.5, 8.5, 9.5, 30]])
+    ascii_ = ("ply\nformat ascii 1.0\ncomment test\nelement vertex 3\nproperty double x\nproperty double y\n"
+              "property double z\nproperty uchar intensity\nelement face 1\nproperty list uchar int vertex_indices\n"
+              "end_header\n" + "\n".join(" ".join(f"{v:g}" for v in r) for r in pts) + "\n3 0 1 2\n").encode()
+    v = read_vertices(ascii_)
+    assert np.allclose(np.c_[v["x"], v["y"], v["z"]], pts[:, :3]) and list(v["intensity"]) == [10, 20, 30]
+
+    head = ("ply\nformat binary_big_endian 1.0\nelement camera 1\nproperty float view_px\nproperty float view_py\n"
+            "element vertex 3\nproperty float x\nproperty float y\nproperty float z\nend_header\n").encode()
+    body = np.array([0.5, 0.5], ">f4").tobytes() + pts[:, :3].astype(">f4").tobytes()
+    v = read_vertices(head + body + b"\x03trailing face data")
+    assert np.allclose(np.c_[v["x"], v["y"], v["z"]], pts[:, :3]) and "intensity" not in v
+
+    for bad in (b"hello", b"ply\nformat binary_little_endian 1.0\nelement vertex 5\nproperty float x\nend_header\n\x00\x00",
+                b"ply\nformat foo 1.0\nend_header\n"):
+        with pytest.raises(PlyError):
+            read_vertices(bad)
+
+
+def test_import_rejects_broken_ply(client):
+    r = client.post("/api/v1/surveys/import", headers=H,
+                    files={"file": ("x.ply", io.BytesIO(b"ply\nformat ascii 1.0\nelement face 1\nend_header\n"))},
+                    data={"area_id": "1", "surveyed_on": "2026-12-04"})
+    assert r.status_code == 422 and "PLY" in r.text

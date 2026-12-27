@@ -58,6 +58,16 @@ monitoring, detonator traceability, QSSE, post-blast analysis, KPIs and automate
 
 Interface, alerts, error messages and PDF reports in English and French (Québec terminology). Personal accounts with role-based permissions; every write, sign-in and account change is recorded in the audit trail with the user's account. **Evidence files** (photos, PDF, Word, Excel, CSV, text) can be attached to blasts, checkpoints, checklists, observations, corrective actions, non-conformances, patterns, detonator records, post-blast reviews, calibrations and training — checked by content, hashed (SHA-256), never deleted (voided with a reason), included in backups.
 
+## Desktop application (Windows, macOS, Linux)
+
+[![Desktop](https://github.com/SeanMedeiros/blasting-intelligence/actions/workflows/desktop.yml/badge.svg)](https://github.com/SeanMedeiros/blasting-intelligence/actions/workflows/desktop.yml)
+
+For one workstation, the simplest way: download the installer for your system from the
+[latest release](../../releases/latest) — Windows (`.exe` installer or portable `.zip`), macOS (`.dmg`, Apple
+silicon and Intel), Linux (`.AppImage` or `.tar.gz`). Nothing else to install; the start window offers
+**My site** (your records, first start creates the administrator) or **Demonstration**. Data folder, backups,
+settings and the first start of unsigned programs: [`docs/DESKTOP.md`](docs/DESKTOP.md).
+
 ## Install and run (Windows, single workstation)
 
 Requirements: **Python 3.11+** (3.12 recommended). Node.js is not needed — the interface is pre-built.
@@ -94,6 +104,7 @@ Configuration (environment variables): `BI_MODE` (production | demo), `BI_TIMEZO
 | `ARCHITECTURE.md` | Architecture, data model, enforced rules, 3D processing, KPI engine |
 | `INSTALLATION.md` | Installation and troubleshooting |
 | `DEPLOYMENT.md` | Site server: HTTPS certificate, `server.env`, background server, firewall, reverse proxy, acceptance check |
+| `DESKTOP.md` | Desktop application for Windows, macOS and Linux: install, data folder, settings, build |
 | `USER_MANUAL.md` | How to use each module |
 | `TESTING_REPORT.md` | Test results |
 | `ROADMAP.md` | Industrialization roadmap and known limitations |
@@ -101,7 +112,8 @@ Configuration (environment variables): `BI_MODE` (production | demo), `BI_TIMEZO
 ## Licence
 
 Apache License 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE). The pre-built interface bundles open-source
-packages listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Security reports: [SECURITY.md](SECURITY.md).
+packages listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); the desktop packages also include Python and
+the Python libraries, with their licence texts in their `licenses/` folder (Qt for Python under the LGPL-3.0 on Linux). Security reports: [SECURITY.md](SECURITY.md).
 Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 > **Disclaimer.** Blasting Intelligence is a documentation and analysis tool. It does not replace the site's

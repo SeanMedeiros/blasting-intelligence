@@ -371,7 +371,8 @@
       "TOE_DISTANCE_ABOVE_REFERENCE": "Toe above reference"
     },
     "frontRowRef": "Reference: minimum distance ≥ {{min}} m, toe distance ≤ {{toe}} m. Flags are referred to the drill & blast engineer.",
-    "limitations": "Limitations of this build: surveys are synthetic (generated deterministically per survey); the browser displays a decimated sample; cloud-to-cloud distance uses nearest-neighbour point-to-plane with PCA normals; no registration/alignment of imported data; no octree/LOD for multi-million-point clouds."
+    "limitations": "Limitations of this build: surveys are synthetic (generated deterministically per survey); the browser displays a decimated sample; cloud-to-cloud distance uses nearest-neighbour point-to-plane with PCA normals; no registration/alignment of imported data; no octree/LOD for multi-million-point clouds.",
+    "noWebgl": "3D view unavailable: this computer's graphics (WebGL) could not be started. Statistics, sections and exports still work. Updating the graphics driver usually restores the 3D view."
   },
   "dh": {
     "title": "Drillhole Verification",

@@ -62,7 +62,7 @@ TIMEZONE = os.getenv("BI_TIMEZONE", "America/Toronto")
 DEMO_TODAY = date.fromisoformat(os.getenv("BI_DEMO_TODAY", "2026-12-04"))
 
 APP_NAME = "Blasting Intelligence"
-APP_VERSION = "0.9.0"
+APP_VERSION = "0.10.0"
 DATA_DISCLAIMER = "DEMONSTRATION DATA — FICTIONAL SITE" if IS_DEMO else ""
 
 # Post-blast review due this many days after firing (created automatically when the blast is fired)
@@ -85,6 +85,8 @@ HTTP_REDIRECT_PORT = int(os.getenv("BI_HTTP_REDIRECT_PORT", "0") or 0)  # e.g. 8
 PUBLIC_URL = os.getenv("BI_PUBLIC_URL", "").rstrip("/")                # address users type, e.g. https://blasting.mine.local
 ALLOWED_HOSTS = [h.strip().lower() for h in os.getenv("BI_ALLOWED_HOSTS", "").split(",") if h.strip()]  # extra names; "*" = no check
 TRUSTED_PROXIES = os.getenv("BI_TRUSTED_PROXIES", "")                  # reverse proxy address(es) allowed to set X-Forwarded-*
+# Set by the desktop application for its private server (see app/web.py); ignored unless the server is loopback-only.
+DESKTOP_WINDOW = os.getenv("BI_DESKTOP_WINDOW", "0") == "1" and HOST in ("127.0.0.1", "localhost", "::1")
 LOG_DIR = Path(os.getenv("BI_LOG_DIR", DATA_DIR / "logs"))
 TLS_DIR = Path(os.getenv("BI_TLS_DIR", ROOT_DIR / "data" / "tls"))     # certificates made by `manage make-cert` / `import-pfx`
 # Session cookie sent over HTTPS only: automatic when this server does HTTPS; set BI_COOKIE_SECURE=1 behind an HTTPS proxy

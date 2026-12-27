@@ -14,6 +14,7 @@ import { DIVERGING_STOPS, cssGradient, devColorCss } from "./colors";
 import { parseCloud, type FrontRow, type Hole, type Mesh, type Section, type Stats, type SurveyDetail, type SurveySummary } from "./types";
 import type { ColorMode, DisplayMode } from "./Viewer3D";
 import { useToday } from "../../lib/dates";
+import { WebglGuard } from "./WebglGuard";
 
 const Viewer3D = lazy(() => import("./Viewer3D"));
 
@@ -278,12 +279,14 @@ export default function ScanningPage() {
             {(detail.error || cloud.error) && <div className="p-4"><ErrorState error={detail.error ?? cloud.error} /></div>}
             {cloud.isFetching && <div className="absolute inset-0 z-10 flex items-center justify-center bg-ink-950/40"><Loading /></div>}
             {cloud.data && (
+              <WebglGuard fallback={<div className="h-full flex items-center justify-center p-8 text-center text-sm text-fg-2"><p className="max-w-lg">{t("scan.noWebgl")}</p></div>}>
               <Suspense fallback={<Loading />}>
                 <Viewer3D cloud={cloud.data} mesh={mesh.data} holes={showHoles && isFace ? holes.data : undefined}
                   colorMode={colorMode === "deviation" && !cloud.data.hasDev ? "elevation" : colorMode} display={display} tolerance={tol}
                   sectionX={sectionX} pointSize={pointSize}
                   reference={showRef ? (ref === "design" ? { kind: "design" } : refCloud.data ? { kind: "cloud", cloud: refCloud.data } : null) : null} />
               </Suspense>
+              </WebglGuard>
             )}
             <div className={clsx("absolute left-3 top-3 rounded bg-ink-950/80 border border-line px-3 py-2 pointer-events-none", !(colorMode === "deviation" && cloud.data?.hasDev) && "hidden")}>
               {colorMode === "deviation" && cloud.data?.hasDev && <DeviationLegend tol={tol} />}

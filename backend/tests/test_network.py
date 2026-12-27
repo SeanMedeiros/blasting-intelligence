@@ -40,6 +40,30 @@ def test_security_headers_on_api_and_pages():
         assert "max-age=" in c.get("/api/health").headers["strict-transport-security"]
 
 
+def test_desktop_policy_only_for_the_desktop_window(monkeypatch):
+    """The desktop window's script bridge needs eval and blob reads; a server never sends that policy."""
+    with TestClient(app) as c:
+        csp = c.get("/").headers["content-security-policy"]
+        assert "unsafe-eval" not in csp and "connect-src 'self';" in csp
+        monkeypatch.setattr(config, "DESKTOP_WINDOW", True)
+        csp = c.get("/").headers["content-security-policy"]
+        assert "script-src 'self' 'unsafe-eval'" in csp and "connect-src 'self' blob:" in csp and "frame-ancestors 'none'" in csp
+
+
+def test_desktop_flag_needs_a_loopback_server(monkeypatch):
+    import importlib
+    monkeypatch.setenv("BI_DESKTOP_WINDOW", "1")
+    monkeypatch.setenv("BI_HOST", "0.0.0.0")
+    try:
+        assert importlib.reload(config).DESKTOP_WINDOW is False
+        monkeypatch.setenv("BI_HOST", "127.0.0.1")
+        assert importlib.reload(config).DESKTOP_WINDOW is True
+    finally:
+        monkeypatch.delenv("BI_DESKTOP_WINDOW")
+        monkeypatch.delenv("BI_HOST")
+        importlib.reload(config)
+
+
 def test_attachment_policy_is_not_overridden():
     with signed_client("admin") as c:
         bid = c.get("/api/v1/blasts").json()["blasts"][0]["id"]

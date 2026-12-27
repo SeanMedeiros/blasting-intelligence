@@ -44,7 +44,13 @@ The demonstration covers the full operational scope with simulated data. A real 
 ## Done in v0.9.0
 - Site-server deployment: HTTPS served by the application (internal CA or certificate from IT), HTTP → HTTPS redirect, `server.env`, Windows background server (scheduled task, restart check, firewall, key-folder ACL), host/origin checks, security headers, health probe, certificate-expiry alert, server status in Settings; reverse-proxy and Linux (systemd) options.
 
+## Done in v0.10.0
+- Desktop application for Windows (installer and portable zip), macOS (Apple silicon and Intel) and Linux (AppImage and tar.gz): native window, start window (site / demonstration), per-user data folder, one-time administrator password at first start, PDF/CSV/3D exports through the system viewer and save dialog, built-in self-test run by the build pipeline on every system (`docs/DESKTOP.md`).
+- 3D viewer degrades to a message when the computer has no WebGL; the rest of the page stays usable.
+- PLY import with an in-house reader (no GPL dependency).
+
 ## Next candidates
+- Code-signing and notarization of the desktop packages (Windows Authenticode, Apple Developer ID); automatic update check.
 - Product codes as master data (today a free code on batches and limits).
 - Single sign-on (Active Directory / Entra ID) instead of local accounts.
 - Validation on the target Windows server: run `install_service.bat`, the acceptance check of DEPLOYMENT.md §8 and `e2e/production_smoke.py` from a workstation.

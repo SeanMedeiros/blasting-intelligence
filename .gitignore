@@ -23,3 +23,8 @@ data/*.db*
 e2e_results.json
 *.tsbuildinfo
 *.mp4
+
+# desktop build outputs
+desktop/build/
+desktop/dist/
+desktop/release/

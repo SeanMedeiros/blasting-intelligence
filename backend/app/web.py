@@ -24,6 +24,11 @@ DEV_ORIGINS = {"http://localhost:5173", "http://127.0.0.1:5173"}  # Vite develop
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
        "font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; "
        "form-action 'self'; frame-ancestors 'none'")
+# Desktop application (BI_DESKTOP_WINDOW=1, loopback only): the native window's script bridge (pywebview) builds its
+# functions with new Function(), so script-src also needs 'unsafe-eval', and the save bridge reads files the page
+# generated itself (blob: URLs, e.g. the CSV export). Never applied to a network server.
+CSP_DESKTOP = (CSP.replace("script-src 'self'", "script-src 'self' 'unsafe-eval'")
+               .replace("connect-src 'self'", "connect-src 'self' blob:"))
 BASE_HEADERS = {
     "x-content-type-options": "nosniff",
     "x-frame-options": "DENY",
@@ -122,7 +127,7 @@ class NetworkGuardMiddleware:
                 present = {k.decode("latin-1").lower() for k, _v in message.get("headers", [])}
                 extra = [(k, v) for k, v in BASE_HEADERS.items() if k not in present]
                 if "content-security-policy" not in present:
-                    extra.append(("content-security-policy", CSP))
+                    extra.append(("content-security-policy", CSP_DESKTOP if config.DESKTOP_WINDOW else CSP))
                 if https:
                     extra.append(("strict-transport-security", HSTS))
                 message = {**message, "headers": [*message.get("headers", []), *((k.encode(), v.encode()) for k, v in extra)]}
