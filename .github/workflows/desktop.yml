@@ -12,6 +12,11 @@ on:
   pull_request:
     paths: ["desktop/**", ".github/workflows/desktop.yml"]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Publish the packages on the release of this tag (e.g. v0.10.0); empty = build only"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -109,7 +114,7 @@ jobs:
 
   release:
     name: Publish on the release
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -123,9 +128,15 @@ jobs:
       - name: Upload packages
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag || github.ref_name }}
         run: |
-          tag="${GITHUB_REF_NAME}"
+          tag="$TAG"
+          # the artifacts keep their desktop/release/ folders: gather the packages in one place
+          mkdir -p upload
+          find artifacts -type f -name 'BlastingIntelligence-*' -exec mv {} upload/ \;
+          ls -la upload
+          test "$(ls upload | wc -l)" -ge 5
           gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
             gh release create "$tag" -R "$GITHUB_REPOSITORY" --draft --title "Blasting Intelligence ${tag#v}" --notes "Desktop packages: see docs/DESKTOP.md"
-          (cd artifacts && sha256sum BlastingIntelligence-* > SHA256SUMS.txt)
-          gh release upload "$tag" artifacts/BlastingIntelligence-* artifacts/SHA256SUMS.txt -R "$GITHUB_REPOSITORY" --clobber
+          (cd upload && sha256sum BlastingIntelligence-* > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          gh release upload "$tag" upload/* -R "$GITHUB_REPOSITORY" --clobber
