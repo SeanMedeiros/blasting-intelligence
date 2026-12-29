@@ -1,13 +1,19 @@
-# Blasting Intelligence
+<p align="center">
+  <img src="docs/media/logo.svg" alt="Blasting Intelligence logo" width="120" height="120">
+</p>
 
-[![CI](https://github.com/SeanMedeiros/blasting-intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/SeanMedeiros/blasting-intelligence/actions/workflows/ci.yml)
-[![Desktop](https://github.com/SeanMedeiros/blasting-intelligence/actions/workflows/desktop.yml/badge.svg)](https://github.com/SeanMedeiros/blasting-intelligence/actions/workflows/desktop.yml)
-[![Release](https://img.shields.io/github/v/release/SeanMedeiros/blasting-intelligence)](https://github.com/SeanMedeiros/blasting-intelligence/releases/latest)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25692388.svg)](https://doi.org/10.5281/zenodo.25692388)
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-![EN / FR](https://img.shields.io/badge/i18n-English%20%7C%20Fran%C3%A7ais-orange)
+<h1 align="center">Blasting Intelligence</h1>
 
-**Integrated drilling, blasting, 3D scanning and technical performance platform.**
+<p align="center"><strong>Integrated drilling, blasting, 3D scanning and technical performance platform.</strong></p>
+
+<p align="center">
+  <a href="https://github.com/SeanMedeiros/blasting-intelligence/actions/workflows/ci.yml"><img src="https://github.com/SeanMedeiros/blasting-intelligence/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/SeanMedeiros/blasting-intelligence/actions/workflows/desktop.yml"><img src="https://github.com/SeanMedeiros/blasting-intelligence/actions/workflows/desktop.yml/badge.svg" alt="Desktop"></a>
+  <a href="https://github.com/SeanMedeiros/blasting-intelligence/releases/latest"><img src="https://img.shields.io/github/v/release/SeanMedeiros/blasting-intelligence" alt="Release"></a>
+  <a href="https://doi.org/10.5281/zenodo.25692388"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25692388.svg" alt="DOI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache 2.0"></a>
+  <img src="https://img.shields.io/badge/i18n-English%20%7C%20Fran%C3%A7ais-orange" alt="EN / FR">
+</p>
 
 Blasting Intelligence keeps the technical records of drilling and blasting services in one place — planning,
 3D face surveys, drillhole verification, the blast workflow, explosives product QA/QC, vibration monitoring,
