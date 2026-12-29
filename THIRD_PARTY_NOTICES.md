@@ -5,7 +5,7 @@ The pre-built interface (`frontend/dist`) bundles the open-source packages below
 | Package | Version | Licence |
 |---|---|---|
 | @babel/runtime | 7.29.13 | MIT |
-| @dimforge/rapier3d-compat | 0.12.0 | Apache-2.0 |
+| @dimforge/rapier3d-compat | 0.21.0 | Apache-2.0 |
 | @mediapipe/tasks-vision | 0.10.17 | Apache-2.0 |
 | @monogrid/gainmap-js | 3.7.3 | MIT |
 | @react-spring/animated | 9.7.5 | MIT |
@@ -22,8 +22,8 @@ The pre-built interface (`frontend/dist`) bundles the open-source packages below
 | @remix-run/router | 1.23.4 | MIT |
 | @standard-schema/spec | 1.1.0 | MIT |
 | @standard-schema/utils | 0.3.0 | MIT |
-| @tanstack/query-core | 5.108.0 | MIT |
-| @tanstack/react-query | 5.108.0 | MIT |
+| @tanstack/query-core | 5.108.9 | MIT |
+| @tanstack/react-query | 5.108.9 | MIT |
 | @tweenjs/tween.js | 23.1.3 | MIT |
 | @types/d3-array | 3.2.2 | MIT |
 | @types/d3-color | 3.1.3 | MIT |
@@ -40,7 +40,7 @@ The pre-built interface (`frontend/dist`) bundles the open-source packages below
 | @types/react | 18.3.31 | MIT |
 | @types/react-reconciler | 0.26.7 | MIT |
 | @types/stats.js | 0.17.4 | MIT |
-| @types/three | 0.187.0 | MIT |
+| @types/three | 0.188.0 | MIT |
 | @types/use-sync-external-store | 0.0.6 | MIT |
 | @types/webxr | 0.5.24 | MIT |
 | @use-gesture/core | 10.3.1 | MIT |
@@ -73,7 +73,7 @@ The pre-built interface (`frontend/dist`) bundles the open-source packages below
 | glsl-noise | 0.0.0 | MIT |
 | hls.js | 1.7.4 | Apache-2.0 |
 | html-parse-stringify | 4.0.1 | MIT |
-| i18next | 27.1.5 | MIT |
+| i18next | 27.2.16 | MIT |
 | ieee754 | 1.2.1 | BSD-3-Clause |
 | immediate | 3.0.6 | MIT |
 | immer | 11.2.10 | MIT |
@@ -85,7 +85,7 @@ The pre-built interface (`frontend/dist`) bundles the open-source packages below
 | js-tokens | 4.0.0 | MIT |
 | lie | 3.3.0 | MIT |
 | loose-envify | 1.4.0 | MIT |
-| lucide-react | 1.74.0 | ISC |
+| lucide-react | 1.96.0 | ISC |
 | maath | 0.10.8 | MIT |
 | meshline | 3.3.1 | MIT |
 | meshoptimizer | 1.1.1 | MIT |
@@ -98,7 +98,7 @@ The pre-built interface (`frontend/dist`) bundles the open-source packages below
 | react | 18.3.1 | MIT |
 | react-composer | 5.0.3 | MIT |
 | react-dom | 18.3.1 | MIT |
-| react-i18next | 18.0.2 | MIT |
+| react-i18next | 18.0.4 | MIT |
 | react-is | 19.3.1 | MIT |
 | react-reconciler | 0.27.0 | MIT |
 | scheduler | 0.21.0 | MIT |
@@ -106,7 +106,7 @@ The pre-built interface (`frontend/dist`) bundles the open-source packages below
 | react-router | 6.30.6 | MIT |
 | react-router-dom | 6.30.6 | MIT |
 | react-use-measure | 2.1.7 | MIT |
-| recharts | 3.11.0 | MIT |
+| recharts | 3.11.3 | MIT |
 | redux | 5.0.1 | MIT |
 | redux-thunk | 3.1.0 | MIT |
 | require-from-string | 2.0.2 | MIT |
@@ -118,7 +118,7 @@ The pre-built interface (`frontend/dist`) bundles the open-source packages below
 | three | 0.170.0 | MIT |
 | stats.js | 0.17.0 | MIT |
 | suspend-react | 0.1.3 | MIT |
-| three | 0.187.0 | MIT |
+| three | 0.188.0 | MIT |
 | three-mesh-bvh | 0.7.8 | MIT |
 | three-stdlib | 2.36.1 | MIT |
 | fflate | 0.6.11 | MIT |
@@ -130,7 +130,7 @@ The pre-built interface (`frontend/dist`) bundles the open-source packages below
 | zustand | 4.5.7 | MIT |
 | use-sync-external-store | 1.7.0 | MIT |
 | utility-types | 3.11.0 | MIT |
-| victory-vendor | 37.4.1 | MIT AND ISC AND BSD-3-Clause |
+| victory-vendor | 38.2.1 | MIT AND ISC AND BSD-3-Clause |
 | webgl-constants | 1.1.1 | see package |
 | webgl-sdf-generator | 1.1.1 | MIT |
 | which | 2.0.2 | ISC |
