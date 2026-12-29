@@ -46,6 +46,7 @@ def _maps(db):
 
 @router.get("/events")
 def events(station: str | None = None, quality: str | None = None, compliance: str | None = None, db: Session = Depends(get_db)):
+    """Vibration events (filters: station, data quality, compliance)."""
     st, bl = _maps(db)
     rows = [_row(e, st, bl) for e in db.scalars(select(m.VibrationEvent).order_by(m.VibrationEvent.recorded_at.desc()))]
     return [r for r in rows if (not station or r["station"] == station) and (not quality or r["data_quality"] == quality)
@@ -54,6 +55,7 @@ def events(station: str | None = None, quality: str | None = None, compliance: s
 
 @router.get("/stations")
 def stations(db: Session = Depends(get_db)):
+    """Monitoring stations with maximum PPV, percentage of reference and trend."""
     st, bl = _maps(db)
     ins = {i.id: i for i in db.scalars(select(m.Instrument))}
     out = []
@@ -84,6 +86,7 @@ def stations(db: Session = Depends(get_db)):
 
 @router.get("/events/{eid}")
 def event(eid: int, db: Session = Depends(get_db)):
+    """A vibration event with its components."""
     e = db.get(m.VibrationEvent, eid)
     if e is None:
         raise HTTPException(404, _('Event not found'))
@@ -132,6 +135,7 @@ def _compliance(ppv: float | None, quality: str, lim: float | None) -> str:
 
 @router.patch("/events/{eid}/quality")
 def set_quality(eid: int, body: QualityIn, db: Session = Depends(get_db), user: str = Depends(require("vibration.write"))):
+    """Set the data quality of an event with a note; compliance is re-evaluated."""
     e = db.get(m.VibrationEvent, eid)
     if e is None:
         raise HTTPException(404, _('Event not found'))
@@ -151,11 +155,13 @@ SAMPLE = ("station_code,recorded_at,ppv_mm_s,ppv_transverse,ppv_vertical,ppv_lon
 
 @router.get("/import/sample.csv")
 def sample():
+    """Sample vibration import CSV."""
     return Response(SAMPLE, media_type="text/csv", headers={"Content-Disposition": 'attachment; filename="vibration_import_sample.csv"'})
 
 
 @router.post("/import")
 async def import_csv(file: UploadFile = File(...), dry_run: bool = False, db: Session = Depends(get_db), user: str = Depends(require("vibration.write"))):
+    """Import vibration events from CSV (?dry_run=true to validate only)."""
     raw = (await file.read()).decode("utf-8-sig", errors="replace")
     reader = csv.DictReader(io.StringIO(raw))
     need = {"station_code", "recorded_at", "ppv_mm_s", "dominant_frequency_hz"}
@@ -222,6 +228,7 @@ async def import_csv(file: UploadFile = File(...), dry_run: bool = False, db: Se
 
 @router.get("/report.csv")
 def report(station: str | None = None, db: Session = Depends(get_db)):
+    """Vibration monitoring report (CSV)."""
     rows = events(station=station, db=db)
     buf = io.StringIO()
     w = csv.writer(buf)

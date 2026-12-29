@@ -129,6 +129,7 @@ def _out(a: m.Attachment) -> dict:
 
 @router.get("/types")
 def types(actor: Actor = Depends(signed_in)):
+    """Accepted evidence file types and the maximum size."""
     perms = permissions_for(actor.role)
     return {"extensions": sorted(TYPES), "max_mb": ATTACHMENT_MAX_MB,
             "entities": {k: {"can_attach": bool(set(v[1]) & perms)} for k, v in ATTACHABLE.items()}}
@@ -142,6 +143,7 @@ def _can_void(a: m.Attachment, actor: Actor) -> bool:
 
 @router.get("")
 def list_attachments(entity: str, entity_id: int, db: Session = Depends(get_db), actor: Actor = Depends(signed_in)):
+    """Evidence files attached to a record (including voided ones)."""
     _target(db, entity, entity_id)
     rows = db.scalars(select(m.Attachment).where(m.Attachment.entity == entity, m.Attachment.entity_id == entity_id)
                       .order_by(m.Attachment.voided, m.Attachment.id.desc()))
@@ -164,6 +166,7 @@ def counts(entity: str, ids: str = Query(..., max_length=4000), db: Session = De
 @router.post("", status_code=201)
 async def upload(entity: str = Form(...), entity_id: int = Form(...), description: str | None = Form(None),
                  file: UploadFile = File(...), db: Session = Depends(get_db), actor: Actor = Depends(signed_in)):
+    """Attach an evidence file to a record (type checked from the content; SHA-256 recorded)."""
     spec, _obj = _target(db, entity, entity_id)
     if not set(spec[1]) & permissions_for(actor.role):
         raise HTTPException(403, _('Your role ({role}) cannot attach files to {entity} ({v})', role=actor.role, entity=entity, v=' or '.join(spec[1])))
@@ -204,6 +207,7 @@ async def upload(entity: str = Form(...), entity_id: int = Form(...), descriptio
 
 @router.get("/{aid}/file")
 def download(aid: int, inline: bool = False, db: Session = Depends(get_db)):
+    """Download an evidence file (fingerprint checked; ?inline=true to display images and PDF)."""
     a = db.get(m.Attachment, aid)
     if a is None:
         raise HTTPException(404, _('Attachment not found'))
@@ -225,6 +229,7 @@ class VoidIn(BaseModel):
 
 @router.post("/{aid}/void")
 def void(aid: int, body: VoidIn, db: Session = Depends(get_db), actor: Actor = Depends(signed_in)):
+    """Void an evidence file with a reason (uploader within 24 h, or an administrator). Files are never deleted."""
     a = db.get(m.Attachment, aid)
     if a is None:
         raise HTTPException(404, _('Attachment not found'))

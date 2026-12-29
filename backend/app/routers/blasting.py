@@ -104,6 +104,7 @@ def requirements(db: Session, b: m.Blast, target: str) -> list[str]:
 
 @router.get("/blasts")
 def board(db: Session = Depends(get_db)):
+    """Blasts with status, next status and checkpoint progress (status board)."""
     benches = {x.id: x.code for x in db.scalars(select(m.Bench))}
     wos = {w.id: w.code for w in db.scalars(select(m.WorkOrder))}
     cps = defaultdict(lambda: [0, 0])
@@ -122,6 +123,7 @@ def board(db: Session = Depends(get_db)):
 
 @router.get("/blasts/{bid}")
 def blast_detail(bid: int, db: Session = Depends(get_db)):
+    """A blast with its checkpoints, checklist, inventory, linked records, history and unmet requirements."""
     b = _blast(db, bid)
     people = {p.id: p.full_name for p in db.scalars(select(m.Personnel))}
     wo = db.get(m.WorkOrder, b.work_order_id)
@@ -181,6 +183,7 @@ class TransitionIn(BaseModel):
 
 @router.post("/blasts/{bid}/transition")
 def transition(bid: int, body: TransitionIn, db: Session = Depends(get_db), user: str = Depends(require("blast.operate"))):
+    """Move a blast to its next status; refused with the list of unmet requirements. AUTHORIZED records an external authorization."""
     b = _blast(db, bid)
     if body.to_status == "CLOSED" and "blast.close" not in permissions_for(getattr(user, "role", "")):
         raise HTTPException(403, _('Closing a blast record requires the blast.close permission (engineer or administrator)'))
@@ -221,6 +224,7 @@ class CheckpointIn(BaseModel):
 
 @router.post("/checkpoints/{cid}/complete")
 def complete_checkpoint(cid: int, body: CheckpointIn, db: Session = Depends(get_db), user: str = Depends(require("blast.operate"))):
+    """Mark a blast checkpoint done, with an evidence reference."""
     c = db.get(m.BlastCheckpoint, cid)
     if c is None:
         raise HTTPException(404, _('Checkpoint not found'))
@@ -274,6 +278,7 @@ class ChecklistIn(BaseModel):
 
 @router.patch("/checklist-items/{iid}")
 def set_item(iid: int, body: ChecklistIn, db: Session = Depends(get_db), user: str = Depends(require("blast.operate"))):
+    """Answer a pre-blast checklist item (YES / NO / NA; NO needs a comment)."""
     it = db.get(m.ChecklistItem, iid)
     if it is None:
         raise HTTPException(404, _('Item not found'))
@@ -293,6 +298,7 @@ class InspectionCompleteIn(BaseModel):
 
 @router.post("/inspections/{iid}/complete")
 def complete_inspection(iid: int, body: InspectionCompleteIn, db: Session = Depends(get_db), user: str = Depends(require("blast.operate"))):
+    """Complete a pre-blast verification checklist."""
     insp = db.get(m.Inspection, iid)
     if insp is None:
         raise HTTPException(404, _('Inspection not found'))
@@ -327,6 +333,7 @@ def _det_row(d: m.DetonatorRecord, blasts) -> dict:
 
 @router.get("/detonators")
 def detonators(db: Session = Depends(get_db)):
+    """Detonator traceability records (administrative)."""
     blasts = {b.id: b for b in db.scalars(select(m.Blast))}
     exc = defaultdict(list)
     for x in db.scalars(select(m.TraceabilityException)):
@@ -343,6 +350,7 @@ def detonators(db: Session = Depends(get_db)):
 
 @router.get("/detonators/{did}/audit")
 def det_audit(did: int, db: Session = Depends(get_db)):
+    """Audit trail of a detonator traceability record."""
     d = db.get(m.DetonatorRecord, did)
     if d is None:
         raise HTTPException(404, _('Record not found'))
@@ -366,6 +374,7 @@ class DetUpdateIn(BaseModel):
 
 @router.patch("/detonators/{did}")
 def det_update(did: int, body: DetUpdateIn, db: Session = Depends(get_db), user: str = Depends(require("detonator.record"))):
+    """Record units used and returned and the inspection; a difference opens a traceability exception."""
     d = db.get(m.DetonatorRecord, did)
     if d is None:
         raise HTTPException(404, _('Record not found'))
@@ -391,6 +400,7 @@ class VerifyIn(BaseModel):
 
 @router.post("/detonators/{did}/verify")
 def det_verify(did: int, body: VerifyIn, db: Session = Depends(get_db), user: str = Depends(require("detonator.verify"))):
+    """Verify the detonator documentation; refused while units are unreconciled or an exception is open."""
     d = db.get(m.DetonatorRecord, did)
     if d is None:
         raise HTTPException(404, _('Record not found'))
@@ -417,6 +427,7 @@ class ExceptionCloseIn(BaseModel):
 
 @router.post("/traceability-exceptions/{xid}/close")
 def close_exception(xid: int, body: ExceptionCloseIn, db: Session = Depends(get_db), user: str = Depends(require("detonator.verify"))):
+    """Close a traceability exception with its resolution."""
     x = db.get(m.TraceabilityException, xid)
     if x is None:
         raise HTTPException(404, _('Exception not found'))

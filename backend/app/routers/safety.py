@@ -51,6 +51,7 @@ def _now():
 
 @router.get("/summary")
 def summary(db: Session = Depends(get_db)):
+    """Safety overview: open observations by risk, open and overdue actions, overdue inspections, training status."""
     obs = db.scalars(select(m.SafetyObservation)).all()
     capa = db.scalars(select(m.Capa)).all()
     insp = db.scalars(select(m.Inspection)).all()
@@ -70,6 +71,7 @@ def summary(db: Session = Depends(get_db)):
 
 @router.get("/risk-matrix")
 def get_matrix(db: Session = Depends(get_db)):
+    """The risk matrix and its thresholds."""
     obs = db.scalars(select(m.SafetyObservation).where(m.SafetyObservation.status != "CLOSED")).all()
     counts = Counter((o.likelihood, o.severity) for o in obs)
     return {**risk_matrix(db), "open_counts": [{"likelihood": k[0], "severity": k[1], "count": v} for k, v in counts.items()]}
@@ -92,6 +94,7 @@ class MatrixIn(BaseModel):
 
 @router.put("/risk-matrix")
 def set_matrix(body: MatrixIn, db: Session = Depends(get_db), user: str = Depends(require("safety.configure"))):
+    """Set the risk matrix thresholds (source document required)."""
     s = db.scalars(select(m.AppSetting).where(m.AppSetting.key == "risk_matrix")).first()
     if s is None:  # first configuration on a new site
         s = m.AppSetting(key="risk_matrix", value=dict(DEFAULT_MATRIX))
@@ -115,6 +118,7 @@ def set_matrix(body: MatrixIn, db: Session = Depends(get_db), user: str = Depend
 
 @router.get("/observations")
 def observations(status: str | None = None, obs_type: str | None = None, risk: str | None = None, db: Session = Depends(get_db)):
+    """Safety observations."""
     people = {p.id: p.full_name for p in db.scalars(select(m.Personnel))}
     areas = {a.id: a.code for a in db.scalars(select(m.Area))}
     q = select(m.SafetyObservation).order_by(m.SafetyObservation.observed_at.desc())
@@ -148,6 +152,7 @@ class ObservationIn(BaseModel):
 
 @router.post("/observations", status_code=201)
 def create_observation(body: ObservationIn, db: Session = Depends(get_db), user: str = Depends(require("safety.report"))):
+    """Record a safety observation; HIGH or CRITICAL risk opens a corrective action."""
     if db.get(m.Area, body.area_id) is None or db.get(m.Personnel, body.responsible_id) is None:
         raise HTTPException(422, _('Unknown area or responsible person'))
     if body.observed_at.date() > clock.today() + timedelta(days=1):
@@ -180,6 +185,7 @@ class CloseIn(BaseModel):
 
 @router.post("/observations/{oid}/close")
 def close_observation(oid: int, body: CloseIn, db: Session = Depends(get_db), user: str = Depends(require("safety.close"))):
+    """Close an observation with closure evidence."""
     o = db.get(m.SafetyObservation, oid)
     if o is None:
         raise HTTPException(404, _('Observation not found'))
@@ -193,6 +199,7 @@ def close_observation(oid: int, body: CloseIn, db: Session = Depends(get_db), us
 
 @router.get("/capa")
 def capa(db: Session = Depends(get_db)):
+    """Corrective and preventive actions."""
     people = {p.id: p.full_name for p in db.scalars(select(m.Personnel))}
     return [{"id": c.id, "code": c.code, "type": c.action_type, "source_type": c.source_type, "source_ref": c.source_ref,
              "description": c.description, "owner": people.get(c.owner_id), "raised_on": c.raised_on.isoformat(),
@@ -204,6 +211,7 @@ def capa(db: Session = Depends(get_db)):
 
 @router.post("/capa/{cid}/close")
 def close_capa(cid: int, body: CloseIn, db: Session = Depends(get_db), user: str = Depends(require("safety.close"))):
+    """Close a corrective or preventive action with closure evidence."""
     c = db.get(m.Capa, cid)
     if c is None:
         raise HTTPException(404, _('Action not found'))
@@ -217,6 +225,7 @@ def close_capa(cid: int, body: CloseIn, db: Session = Depends(get_db), user: str
 
 @router.get("/inspections")
 def inspections(inspection_type: str | None = None, db: Session = Depends(get_db)):
+    """Inspections and their checklists."""
     people = {p.id: p.full_name for p in db.scalars(select(m.Personnel))}
     blasts = {b.id: b.code for b in db.scalars(select(m.Blast))}
     areas = {a.id: a.code for a in db.scalars(select(m.Area))}
@@ -235,6 +244,7 @@ def inspections(inspection_type: str | None = None, db: Session = Depends(get_db
 
 @router.get("/training")
 def training(db: Session = Depends(get_db)):
+    """Training records with expiry status."""
     people = {p.id: (p.full_name, p.role) for p in db.scalars(select(m.Personnel))}
     out = []
     for t in db.scalars(select(m.TrainingRecord).order_by(m.TrainingRecord.expires_on)):

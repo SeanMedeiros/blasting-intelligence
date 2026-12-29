@@ -212,7 +212,7 @@ class Desktop:
             ]),
             Menu("Help", [
                 MenuAction("Desktop guide (web)", lambda: _open_web("docs/DESKTOP.md")),
-                MenuAction("User manual (web)", lambda: _open_web("docs/USER_MANUAL.md")),
+                MenuAction("User guide (web)", lambda: _open_web("docs/user-guide/README.md")),
                 MenuAction("Report a problem (web)", lambda: _open_web("issues", tree=False)),
             ]),
         ]

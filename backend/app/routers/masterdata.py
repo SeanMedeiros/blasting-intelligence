@@ -207,6 +207,7 @@ def _usage(db: Session, e: Entity, rid: int) -> dict[str, int]:
 # ----------------------------------------------------------------------------- endpoints
 @router.get("")
 def schema(actor: Actor = Depends(signed_in)):
+    """Master-data record types and their fields."""
     perms = permissions_for(actor.role)
     return [{"key": e.key, "group": e.group, "label_field": e.label_field, "can_edit": e.perm in perms,
              "has_active": any(f.name == "active" for f in e.fields),
@@ -216,6 +217,7 @@ def schema(actor: Actor = Depends(signed_in)):
 
 @router.get("/{key}")
 def list_rows(key: str, include_inactive: bool = True, db: Session = Depends(get_db)):
+    """Records of a master-data type."""
     e = _entity(key)
     col = getattr(e.model, e.order_by)
     q = select(e.model).order_by(col.desc() if e.order_by.endswith("_on") else col)
@@ -238,6 +240,7 @@ def options(key: str, db: Session = Depends(get_db)):
 
 @router.post("/{key}", status_code=201)
 def create(key: str, body: dict, db: Session = Depends(get_db), actor: Actor = Depends(signed_in)):
+    """Create a master-data record."""
     e = _entity(key)
     _check_perm(actor, e.perm)
     data = _clean(e, body, partial=False)
@@ -259,6 +262,7 @@ def create(key: str, body: dict, db: Session = Depends(get_db), actor: Actor = D
 
 @router.patch("/{key}/{rid}")
 def update(key: str, rid: int, body: dict, db: Session = Depends(get_db), actor: Actor = Depends(signed_in)):
+    """Update or deactivate a master-data record."""
     e = _entity(key)
     _check_perm(actor, e.perm)
     obj = db.get(e.model, rid)
@@ -283,6 +287,7 @@ def update(key: str, rid: int, body: dict, db: Session = Depends(get_db), actor:
 
 @router.delete("/{key}/{rid}")
 def delete(key: str, rid: int, db: Session = Depends(get_db), actor: Actor = Depends(signed_in)):
+    """Delete a master-data record that nothing refers to."""
     e = _entity(key)
     _check_perm(actor, e.perm)
     obj = db.get(e.model, rid)
@@ -318,6 +323,7 @@ class NewLimitIn(BaseModel):
 
 @router.post("/reference-limits/new", status_code=201)
 def create_limit(body: NewLimitIn, db: Session = Depends(get_db), actor: Actor = Depends(signed_in)):
+    """Create a reference limit from an authorized document (source, owner, effective date)."""
     _check_perm(actor, "config.limits")
     if body.parameter not in PARAMETERS:
         raise HTTPException(422, _('parameter must be one of {v}', v=', '.join(PARAMETERS)))
@@ -342,6 +348,7 @@ def create_limit(body: NewLimitIn, db: Session = Depends(get_db), actor: Actor =
 
 @router.get("/reference-limits/parameters")
 def limit_parameters():
+    """Reference-limit parameters and their units."""
     return [{"parameter": k, "unit": v} for k, v in PARAMETERS.items()]
 
 
@@ -380,6 +387,7 @@ def setup_status(db: Session = Depends(get_db)):
 
 @router.get("/{key}/{rid}/usage")
 def usage(key: str, rid: int, db: Session = Depends(get_db)):
+    """Where a master-data record is used."""
     e = _entity(key)
     if db.get(e.model, rid) is None:
         raise HTTPException(404, _('Record not found'))

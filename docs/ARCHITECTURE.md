@@ -1,6 +1,7 @@
 # Blasting Intelligence — Technical Architecture
 
-> Current release ships with a fictional demonstration dataset (DEMONSTRATION DATA — FICTIONAL SITE). Industrialization in progress — see ROADMAP.md.
+> For developers and administrators who need to know how the application is built. Users start with the
+> [documentation index](README.md). Release history: [CHANGELOG.md](../CHANGELOG.md).
 
 ## 1. Purpose and principles
 
@@ -10,25 +11,27 @@ A centralized platform for the documentation, monitoring, analysis and performan
 2. **No invented limits.** Every acceptance limit, tolerance, reference value and KPI target is configurable, carries its source document, and is flagged `DEMO PLACEHOLDER` until replaced. Evaluated results keep a snapshot of the limit used.
 3. **Explainable analytics.** KPIs return numerator, denominator and formula. Alerts are deterministic rules that list the records involved. Generated report text is labelled as a draft.
 4. **Traceability.** Every write is recorded in `audit_log` (who, when, before/after).
-5. **Reliable offline demonstration.** A single local process, no internet access needed, deterministic data that can be reset.
+5. **Runs offline.** A single local process, no internet access needed; the demonstration is deterministic and can be regenerated.
 
 ## 2. Runtime view
 
 ```
-Browser (Chrome / Edge)
+Browser (Chrome / Edge)  —  or the desktop window (pywebview: WebView2 / WebKit / Qt WebEngine)
   React 18 SPA · TypeScript · Tailwind CSS · Recharts · three.js (@react-three/fiber) · i18next EN/FR
-        │  HTTP/JSON + binary point clouds   (http://127.0.0.1:8000)
+        │  HTTP/JSON + binary point clouds   (https://server or http://127.0.0.1:<port>)
 FastAPI (uvicorn, single process)
   ├─ routers/      core · surveys · drillholes · blasting (+ detonators) · lab · vibration · safety · planning · postblast · reports
   ├─ services/     kpis (13 KPIs) · dashboard · audit
-  ├─ analytics/    rules (12 detection rules)
+  ├─ analytics/    rules (dashboard alert rules — see reference/alerts.md)
   ├─ geometry/     face (synthetic clouds, C2C distance, mesh, sections, front-row distance)
   ├─ reports/      builder (ReportLab + matplotlib) · generators (8 reports)
   └─ seed/         generator (deterministic Lac-Boréal dataset)
         │  SQLAlchemy 2.0
-SQLite  data/demo.db  or  PostgreSQL 14+ (BI_DATABASE_URL); schema managed by Alembic
+SQLite  data/blasting.db (data/demo/demo.db)  or  PostgreSQL 14+ (BI_DATABASE_URL); schema managed by Alembic
 data/surveys/*.npz         imported point clouds
+data/attachments/          evidence files
 frontend/dist/             pre-built SPA served by FastAPI at "/"
+desktop/                   desktop launcher (pywebview + PyInstaller), see DESKTOP.md
 ```
 
 ## 3. Technology choices

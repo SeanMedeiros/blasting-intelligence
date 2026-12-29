@@ -26,6 +26,7 @@ def _now():
 
 @router.get("/schedule")
 def schedule(start: date | None = None, end: date | None = None, db: Session = Depends(get_db)):
+    """Activities in a date range (calendar and Gantt)."""
     start = start or clock.today() - timedelta(days=clock.today().weekday())
     end = end or start + timedelta(days=13)
     if (end - start).days > 92:
@@ -59,6 +60,7 @@ def schedule(start: date | None = None, end: date | None = None, db: Session = D
 
 @router.get("/work-orders")
 def work_orders(db: Session = Depends(get_db)):
+    """Work orders with forecast and actual tonnes."""
     areas = {a.id: a.code for a in db.scalars(select(m.Area))}
     items = defaultdict(list)
     for i in db.scalars(select(m.ScheduleItem)):
@@ -97,6 +99,7 @@ def production(db: Session = Depends(get_db)):
 
 @router.get("/deliveries")
 def deliveries(db: Session = Depends(get_db)):
+    """Deliveries."""
     areas = {a.id: a.code for a in db.scalars(select(m.Area))}
     return [{"id": d.id, "code": d.code, "product": d.product_name, "area": areas[d.destination_area_id], "planned_date": d.planned_date.isoformat(),
              "actual_date": d.actual_date.isoformat() if d.actual_date else None, "planned_qty": d.planned_qty, "delivered_qty": d.delivered_qty,
@@ -107,6 +110,7 @@ def deliveries(db: Session = Depends(get_db)):
 
 @router.get("/delays")
 def delays(db: Session = Depends(get_db)):
+    """Delay events and the delay Pareto."""
     wos = {w.id: w.code for w in db.scalars(select(m.WorkOrder))}
     rows = db.scalars(select(m.DelayEvent).order_by(m.DelayEvent.occurred_on.desc())).all()
     pareto = defaultdict(lambda: [0, 0.0])
@@ -132,6 +136,7 @@ class RescheduleIn(BaseModel):
 
 @router.post("/items/{iid}/reschedule")
 def reschedule(iid: int, body: RescheduleIn, db: Session = Depends(get_db), user: str = Depends(require("planning.write"))):
+    """Move an activity to a new date with a cause category (kept in the schedule change log)."""
     it = db.get(m.ScheduleItem, iid)
     if it is None:
         raise HTTPException(404, _('Schedule item not found'))
@@ -162,6 +167,7 @@ class CompleteIn(BaseModel):
 
 @router.post("/items/{iid}/complete")
 def complete(iid: int, body: CompleteIn, db: Session = Depends(get_db), user: str = Depends(require("planning.write"))):
+    """Mark an activity done."""
     it = db.get(m.ScheduleItem, iid)
     if it is None:
         raise HTTPException(404, _('Schedule item not found'))
@@ -185,6 +191,7 @@ class ReceiveIn(BaseModel):
 
 @router.post("/deliveries/{did}/receive")
 def receive(did: int, body: ReceiveIn, db: Session = Depends(get_db), user: str = Depends(require("planning.write"))):
+    """Record the reception of a delivery."""
     d = db.get(m.Delivery, did)
     if d is None:
         raise HTTPException(404, _('Delivery not found'))

@@ -22,11 +22,13 @@ router = APIRouter(prefix="/api/v1")
 
 @router.get("/dashboard")
 def dashboard(db: Session = Depends(get_db)):
+    """Operations Control Center data: KPIs (30 days), activities, pipeline, alerts and summaries."""
     return build_dashboard(db)
 
 
 @router.get("/kpis")
 def kpis(start: date | None = None, end: date | None = None, db: Session = Depends(get_db)):
+    """KPI values for a period with numerator, denominator, formula, target and status."""
     end = end or clock.today()
     start = start or date(end.year, end.month, 1)
     if start > end:
@@ -36,12 +38,14 @@ def kpis(start: date | None = None, end: date | None = None, db: Session = Depen
 
 @router.get("/kpis/definitions")
 def kpi_definitions():
+    """KPI definitions (name, unit, formula)."""
     return [k.__dict__ for k in KPI_DEFS]
 
 
 @router.get("/kpis/series")
 def kpis_series(granularity: str = Query("month", pattern="^(day|week|month)$"), start: date | None = None,
                 end: date | None = None, db: Session = Depends(get_db)):
+    """KPI series by day, week or month."""
     end = end or clock.today()
     start = start or date(end.year - (end.month <= 4), (end.month - 5) % 12 + 1, 1)  # five months back
     if (end - start).days > 400 or (granularity == "day" and (end - start).days > 93):
@@ -56,6 +60,7 @@ class TargetIn(BaseModel):
 
 @router.put("/kpis/targets/{key}")
 def set_target(key: str, body: TargetIn, db: Session = Depends(get_db), user: str = Depends(require("config.targets"))):
+    """Set a KPI target with its source (audited)."""
     from .. import models as m
 
     from .masterdata import known_kpi, kpi_direction
@@ -111,6 +116,7 @@ def set_limit(lid: int, body: LimitIn, db: Session = Depends(get_db), user: str 
 
 @router.get("/alerts")
 def alerts(db: Session = Depends(get_db)):
+    """Current alerts with rule, severity and records concerned."""
     return run_rules(db)
 
 
@@ -154,6 +160,7 @@ def _typed(col, raw: str):
 
 @router.get("/records")
 def record_types(db: Session = Depends(get_db)):
+    """Tables of the operational database with their columns and row counts."""
     out = []
     for name, t in sorted(Base.metadata.tables.items()):
         if name in HIDDEN:
@@ -167,6 +174,7 @@ def record_types(db: Session = Depends(get_db)):
 def list_records(name: str, q: str | None = None, order: str = "id", desc: bool = False,
                  limit: int = Query(100, ge=1, le=5000), offset: int = Query(0, ge=0), db: Session = Depends(get_db),
                  filters: str | None = Query(None, description="Comma-separated column=value pairs")):
+    """Rows of an operational database table (search, paging)."""
     t = _table(name)
     stmt = select(t)
     if filters:
@@ -191,6 +199,7 @@ def list_records(name: str, q: str | None = None, order: str = "id", desc: bool 
 
 @router.get("/records/{name}/{rid}")
 def get_record(name: str, rid: int, db: Session = Depends(get_db)):
+    """One row of an operational database table."""
     t = _table(name)
     row = db.execute(select(t).where(t.c.id == rid)).first()
     if row is None:
