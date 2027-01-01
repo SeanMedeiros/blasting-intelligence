@@ -138,7 +138,7 @@ jobs:
         run: |
           [ -f selftest.json ] && python -c "import json;r=json.load(open('selftest.json'));print('passed:',r['passed'],'|',r['platform']);[print(('PASS' if c['ok'] else 'FAIL'),c['check'],'-',c['detail']) for c in r['checks']]" || echo "no report"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: desktop-${{ runner.os }}-${{ runner.arch }}
           path: |
